@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/icon.svg">
+</head>
+<body>
+<main class="missing">
+  <img src="/icon.svg" width="84" alt="">
+  <h1>404</h1>
+  <p></p><a href="/"></a>
+</main>
+<script type="module">
+  import {text} from '/src/en.js'
+  document.title=text.brand+' · 404'
+  document.querySelector('p').textContent=text.missing
+  document.querySelector('a').textContent=text.home
+</script>
+</body></html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171815">
+  <title></title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header>
+    <div class="identity"><img src="./icon.svg" alt=""><h1 data-copy="brand"></h1></div>
+    <button id="help" class="plain"><i data-icon="question"></i><span data-copy="guide"></span></button>
+  </header>
+  <main>
+    <div class="intro">
+      <p data-copy="intro"></p>
+      <div class="actions">
+        <button id="film" class="primary"><i data-icon="video"></i><span data-copy="film"></span></button>
+        <button id="open"><i data-icon="folder"></i><span data-copy="open"></span></button>
+        <input type="file" hidden id="file" accept="video/*">
+      </div>
+    </div>
+    <div class="notice" hidden role="alert"><span id="error"></span><button class="plain" id="dismiss" data-copy="close"></button></div>
+    <section class="workspace">
+      <div class="viewer">
+        <div class="stage">
+          <div id="surface">
+            <canvas id="stone" tabindex="0" aria-describedby="hint"></canvas>
+            <div id="spot"><i data-icon="sun"></i></div>
+          </div>
+        </div>
+        <div class="caption">
+          <span id="source"></span>
+          <button id="reset" hidden class="plain"><i data-icon="undo"></i><span data-copy="return"></span></button>
+          <span id="hint" data-copy="drag"></span>
+        </div>
+      </div>
+      <aside>
+        <div class="modes" role="group">
+          <button id="relight" aria-pressed="true" data-copy="relight"></button>
+          <button id="shape" aria-pressed="false" data-copy="shape"></button>
+          <button id="original" aria-pressed="false" data-copy="original"></button>
+        </div>
+        <div id="controls">
+          <div id="dial" aria-hidden="true">
+            <svg viewBox="0 0 200 200" id="rose"></svg>
+            <div id="arm"><span></span></div>
+            <div id="sphere"></div>
+          </div>
+          <div class="control">
+            <label for="angle" data-copy="directions"></label>
+            <output for="angle" id="deg"></output>
+            <input type="range" min="0" max="360" id="angle" value="315">
+          </div>
+          <div class="control">
+            <label for="gain" data-copy="strength"></label>
+            <output for="gain" id="multiple"></output>
+            <input type="range" id="gain" min="0.3" max="5" step="0.1" value="2.2">
+          </div>
+        </div>
+        <button id="save"><i data-icon="download"></i><span data-copy="save"></span><small data-copy="saveFormat"></small></button>
+        <div class="sr" role="status" id="status"></div>
+      </aside>
+    </section>
+    <details>
+      <summary><i data-icon="shield"></i><span data-copy="local"></span></summary>
+      <p data-copy="privacy"></p>
+    </details>
+  </main>
+  <footer>
+    <span data-copy="note"></span>
+    <nav><a href="https://github.com/Deadlymind/stonelight" data-copy="repo"></a><a href="https://deadlymind.com/en/loadout" data-copy="loadout"></a></nav>
+  </footer>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-body">
+      <h2 id="guide-title" data-copy="guideTitle"></h2>
+      <p data-copy="guideIntro"></p>
+      <ol></ol>
+      <p data-copy="formats"></p>
+      <button id="closeGuide" class="primary" data-copy="close"></button>
+    </div>
+  </dialog>
+  <dialog id="capture" aria-labelledby="phase">
+    <div class="dialog-body">
+      <h2 id="phase"></h2>
+      <div id="preview" hidden>
+        <video id="camera" muted autoplay playsinline></video>
+        <div id="ring"><span></span></div>
+      </div>
+      <p id="message" role="status"></p>
+      <progress hidden id="progress" max="40"></progress>
+      <div class="actions">
+        <button id="start" hidden class="primary" data-copy="ready"></button>
+        <button id="cancel" data-copy="cancel"></button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

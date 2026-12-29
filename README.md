@@ -1,0 +1,45 @@
+# StoneLight
+
+Read a worn inscription by moving a virtual light across a stone. Film one clockwise orbit of a separate flashlight or open an existing video. **Relight** keeps the surface colour. **Shape only** removes the estimated colour and stains. **Original** shows the first frame. Drag on the picture or dial, use the two sliders, or focus the picture and press Left and Right for direction and Up and Down for relief. Save a PNG of the current view.
+
+## Run locally
+
+Use Node.js 22.16 or newer. No build or dependencies are required.
+
+```sh
+node tools/serve.mjs
+```
+
+Open [localhost on port 4406](http://localhost:4406/). The app caches its own files for the next offline visit. Camera access requires HTTPS or localhost. The host receives requests for the site files. Videos and frames stay in this tab and are discarded on reload. Save a picture before leaving.
+
+The opening example is a procedural limestone carving. It demonstrates the viewer using a known surface, independently of the reconstruction proof. The inscription, carving and textures are drawn locally. No fonts or images are loaded from other sites. English copy is in `src/en.js`.
+
+## Capture
+
+1. In shade or at dusk, prop up the phone facing the lettering. Keep the camera still.
+2. Begin with the flashlight above the inscription. Shine it across the surface from the side, outside the camera frame.
+3. Follow the guide clockwise once in 20 seconds. Keep the beam on the stone throughout. An existing clip should also show one full clockwise orbit, starting at the top.
+
+The app samples 40 pictures, without audio, at up to 480,000 pixels each. Imported video must be playable in the browser, 1–120 seconds, and at most 256 MiB. A worker aligns small translations using the stone texture, compensates for exposure, and estimates two surface slope components. A first estimate from the guided orbit lets the worker project the film back onto those slopes to refine the lamp directions. A broad background filter reduces uneven lighting. The lamp position remains approximate. Large movement, rotation, wet surfaces, hard shadows, incomplete or reversed orbits and strong daylight can produce false marks.
+
+## Proof
+
+Run `node test/proof.mjs`. The same reconstruction and shape shader used for a film in the app process 40 frames per simulation. Eight different rough stone fields each carry 25 randomly selected letters. The cut is 40 mm high and 0.25 mm deep at 1 mm per pixel. Stains vary over three scales, independently from the carving. The lamp varies in speed, height and brightness. Exposure, shot noise and subpixel camera shake up to ±1.5 pixels per axis vary between frames.
+
+Each stone is recorded twice. The original sharp, strong-light setup was already readable in individual frames, leaving at most five points of possible improvement. We retained every one of those scenes and added a paired lower-contrast case with a 3 × 3 optical blur, stronger staining and more ambient light. The gate counts both equally.
+
+| Condition | Best single frame per film | Reconstructed shape |
+| --- | ---: | ---: |
+| Sharp, strong light | 190 / 200 | 199 / 200 |
+| Softer, more ambient light | 105 / 200 | 197 / 200 |
+| All 16 films | 295 / 400 | 396 / 400 |
+
+The gain is **25.25 letters per 100**. Required gain is at least 10 overall. Mean displacement error is 0.045 pixels and mean lamp direction error is 9.45°. Extra checks require at least 75% recognition overall, under 0.5 pixels mean displacement error and under 16° mean lamp error.
+
+The reader knows the grid and alphabet. It matches shading templates for all 26 capitals using the same local filtering and scoring for all pictures. For single pictures it even gets the true camera shifts and light angles, and keeps the highest score over the entire film. The reconstructed result is always rendered at 315° and 2.2×, with the first frame as position reference. The reconstruction receives only pixels and width. This controlled comparison does not measure the ability to transcribe arbitrary historical writing.
+
+## Checks and limits
+
+The local proof and sample viewer in desktop Chrome at 360, 390 and 1440 CSS pixels were checked. GitHub Actions runs the proof and checks the browser interface in Chromium, Firefox and WebKit before packaging the static site in the `live` release. Chromium also imports a synthetic WebM offline. No deployment is configured.
+
+Not tested on a real phone or an actual evening inscription. Check live focus, camera permissions, recording stability, directional accuracy and readability on a real stone. Video format support and download behaviour depend on the browser.
