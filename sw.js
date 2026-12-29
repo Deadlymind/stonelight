@@ -1,5 +1,5 @@
 const prefix='stone-light-'
-const version=prefix+'1'
+const version=prefix+'2'
 const files=['./','./index.html','./404.html','./style.css','./icon.svg',
   './src/en.js','./src/film.js','./src/main.js','./src/example.js','./src/surface.js','./src/worker.js']
 self.addEventListener('install',event=>{
