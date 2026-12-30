@@ -32,6 +32,15 @@ for(const lang of languages.slice(1)){
   globalThis.loadoutWords=await loadPack(lang)
   const w=await import('../src/words.js?'+lang)
   assert.equal(w.locale,lang)
+  // The live countdown reaches one second. The same physical light
+  // positions appear in the countdown and the orientation selector.
+  const {positions}=globalThis.loadoutWords.words
+  if(lang==='pl')assert.deepEqual(positions,['U góry','Po prawej','Na dole','Po lewej'])
+  if(lang==='es'||lang==='pt'){
+    const label=lang==='es'?'Tiempo restante':'Tempo restante'
+    for(const seconds of [1,20])for(const side of positions)
+      assert.equal(w.t('captureTime',{seconds,side}),`⟦${label} ${seconds}\u00a0s · ${side}⟧`)
+  }
   const rules=new Intl.PluralRules(lang)
   for(const count of [1,2,4,5,8,13,21,22,40]){
     const category=rules.select(count)
