@@ -1,7 +1,7 @@
 import {mountFrame} from './frame.mjs'
 import {library,pack,unpack} from './storage.js'
 import {download,annotate,movie} from './exports.js'
-import {text} from './en.js'
+import {text,t,plural,decimal,translate} from './words.js'
 import {shade} from './surface.js'
 import {example} from './example.js'
 import {camera, stopCamera, readFile, record, processFilm, readPhotos} from './film.js'
@@ -23,9 +23,7 @@ const icons={
   download:'M12 2V15 M6 9L12 15L18 9 M3 15V20Q3 21 4 21H20Q21 21 21 20V15'
 }
 $('help').setAttribute('aria-label',text.guide)
-document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=text[el.dataset.placeholder])
-document.title=text.title
-document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=text[el.dataset.copy])
+translate()
 document.querySelectorAll('[data-icon]').forEach(el=>{
   el.setAttribute('aria-hidden','true')
   el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[el.dataset.icon]+'"/></svg>'
@@ -96,8 +94,8 @@ function draw(){
   if(!loading)remember()
   $('spot').style.left=point.x*100+'%'
   $('spot').style.top=point.y*100+'%'
-  $('deg').value=angle.value+'°'
-  $('multiple').value=(+gain.value).toFixed(1)+'×'
+  $('deg').value=t('directionValue',{degrees:+angle.value})
+  $('multiple').value=t('gainValue',{multiple:decimal.format(+gain.value)})
   dial.style.setProperty('--rotation',angle.value+'deg')
   for(const input of [angle,gain]){
     const pct=100*(input.value-input.min)/(input.max-input.min)
@@ -141,7 +139,7 @@ function show(data,state={}){
   stone.width=data.w
   stone.height=data.h
   image=ctx.createImageData(data.w,data.h)
-  source.textContent=data.demo?text.sample:text.yours
+  source.textContent=data.demo?text.sample:plural('frames',data.count)
   $('reset').hidden=$('remove').hidden=active==='example'
   $('path').hidden=!!data.demo
   $('shaky').hidden=!data.shaky
@@ -181,7 +179,7 @@ stone.onkeydown=e=>{
   if(Math.abs(delta)===5) angle.value=(+angle.value+delta+360)%360
   else gain.value=+gain.value+.1*delta
   fromAngle()
-  status.textContent=$('deg').value+' '+$('multiple').value
+  status.textContent=t('values',{direction:$('deg').value,strength:$('multiple').value})
 }
 angle.oninput=fromAngle
 gain.oninput=draw
@@ -379,7 +377,7 @@ $('film').onclick=async()=>{
     await camera(video,signal)
     if(signal.aborted) return
     $('start').hidden=$('preview').hidden=false
-    message.textContent=text.prompt+' '+text.steps[2][1]
+    message.textContent=text.prompt
     $('start').focus()
   } catch(e){fail(e,signal)}
 }
@@ -389,9 +387,9 @@ $('start').onclick=async()=>{
   $('cancel').focus()
   message.textContent=text.recording
   try{
-    const frames=await record(video,signal,t=>{
-      phase.textContent=Math.ceil((1-t)*20)+' s · '+text.positions[Math.round(4*t)%4]
-      $('ring').style.transform='rotate('+360*t+'deg)'
+    const frames=await record(video,signal,elapsed=>{
+      phase.textContent=t('captureTime',{seconds:Math.ceil((1-elapsed)*20),side:text.positions[Math.round(4*elapsed)%4]})
+      $('ring').style.transform='rotate('+360*elapsed+'deg)'
     })
     await analyze(frames,signal)
   } catch(e){fail(e,signal)}
@@ -408,7 +406,7 @@ $('file').onchange=async e=>{
     await analyze(frames,signal)
   } catch(e){fail(e,signal)}
 }
-mountFrame(text,{pending:()=>!!task||loading||book?.pending()})
+mountFrame(text,{languages:{en:text.languageName},pending:()=>!!task||loading||book?.pending()})
 book=await library(reason=>{
   $('storageWarning').textContent=text[reason]
   $('storageWarning').hidden=false

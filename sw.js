@@ -1,5 +1,5 @@
 const prefix='stone-light-'
-const cacheName=prefix+'4'
+const cacheName=prefix+'5'
 const files=[
   "/app.webmanifest",
   "/icon-180.png",
@@ -17,6 +17,7 @@ const files=[
   "/src/main.js",
   "/src/storage.js",
   "/src/surface.js",
+  "/src/words.js",
   "/src/worker.js"
 ]
 // 'cacheName', 'prefix' and 'files' are defined in sw.js. Cache one

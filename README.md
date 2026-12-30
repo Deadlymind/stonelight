@@ -14,7 +14,7 @@ node tools/serve.mjs
 
 Open [localhost on port 4406](http://localhost:4406/). The app caches its own files for the next offline visit. Camera access requires HTTPS or localhost. The host receives requests for the site files. Films and photos stay on this device. IndexedDB keeps each stone’s reduced first frame, fitted surface, lamp settings and notes. The other frames are discarded. Reload restores your most recent work. **Your stones** reopens earlier work. Undo returns to the previous stone after a switch or removal. Removed stones stay recoverable until you clear site data. This browser may also discard site data. **Save stone file** exports an editable .stone file with the same maps, first frame and notes for another device. If storage is full, blocked or changed by another tab, save a file before leaving.
 
-The opening example is a procedural limestone carving. It demonstrates the viewer using a known surface, independently of the reconstruction proof. The inscription, carving and textures are drawn locally. No fonts or images are loaded from other sites. English copy is in `src/en.js`.
+The opening example is a procedural limestone carving. It demonstrates the viewer using a known surface, independently of the reconstruction proof. The inscription, carving and textures are drawn locally. No fonts or images are loaded from other sites. English copy is in `src/en.js`, including the example inscription, export warnings and missing-page text. `src/words.js` formats the values. Add `?pseudo=1` for bracketed test text. `node test/words.mjs` checks the static copies, placeholders and plural forms.
 
 ## Capture
 

@@ -1,5 +1,5 @@
 import {blur} from './surface.js'
-import {text} from './en.js'
+import {text} from './words.js'
 
 // A fictional tablet. All lettering, borders, inclusions and fissures are
 // carved into a procedural surface, so the sample can be lit from any angle.

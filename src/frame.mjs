@@ -30,7 +30,7 @@ export function shareURL(hash=location.hash) {
   url.hash=hash;
   return url.href;
 }
-export function mountFrame(w,{languages={en:'English'},pending=()=>false}={}) {
+export function mountFrame(w,{languages={en:w.languageName},pending=()=>false}={}) {
   const switcher=document.querySelector('[data-switch]');
   const language=document.querySelector('[data-language]');
   const theme=document.querySelector('[data-theme-toggle]');

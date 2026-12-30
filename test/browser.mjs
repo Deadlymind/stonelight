@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
 import { chromium, firefox, webkit } from 'playwright'
+import {unmarked} from './labels.mjs'
 import {checkPage} from './access.mjs'
 import {photoWork,restored} from './work.mjs'
 import {serve} from '../tools/serve.mjs'
@@ -110,6 +111,12 @@ async function browserCheck(name,engine){
       const movie=page.waitForEvent('download')
       await page.click('#movie')
       assert.match((await movie).suggestedFilename(),/\.(mp4|webm)$/)
+    }
+    await page.goto('http://127.0.0.1:4406/?pseudo=1')
+    await page.waitForFunction(()=>document.documentElement.dataset.ready==='true')
+    for(const id of ['original','relight','shape','help','closeGuide','photos','closePhotos']){
+      await page.click('#'+id)
+      assert.deepEqual(await page.evaluate(unmarked),[])
     }
     assert.deepEqual(errors,[])
     console.log(name,'passed')

@@ -1,22 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title></title>
-<link rel="stylesheet" href="/style.css">
-<link rel="icon" href="/icon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title data-copy="missingTitle">StoneLight · 404</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/icon.svg">
 </head>
 <body>
-<main class="missing">
-  <img src="/icon.svg" width="84" alt="">
-  <h1>404</h1>
-  <p></p><a href="/"></a>
-</main>
-<script type="module">
-  import {text} from '/src/en.js'
-  document.title=text.brand+' · 404'
-  document.querySelector('p').textContent=text.missing
-  document.querySelector('a').textContent=text.home
-</script>
-</body></html>
+  <main class="missing">
+    <img src="/icon.svg" width="84" alt="">
+    <h1 data-copy="missingCode">404</h1>
+    <p data-copy="missing">This page is missing.</p>
+    <a href="/" data-copy="home">Open StoneLight</a>
+  </main>
+  <script type="module">
+    import {translate} from '/src/words.js'
+    translate()
+  </script>
+</body>
+</html>
