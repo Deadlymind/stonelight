@@ -35,7 +35,7 @@ function texture(a, w) {
 
 function align(ref, frame, w) {
   const h = frame.length/w, t = texture(frame, w)
-  const d = clip(Math.round(Math.min(w,h)/40), 4, 12)
+  const d = clip(Math.round(Math.min(w,h)/40), 9, 12)
   const m = d+2, step = Math.max(1, Math.round(Math.sqrt(w*h/3200)))
   function score(dx, dy) {
     let dot = 0, norm = 0
@@ -54,7 +54,10 @@ function align(ref, frame, w) {
       if (v > best) { x = dx; y = dy; best = v }
     }
   const refine = (a,b) => clip((b-a) / Math.max(1e-7, 2*(2*best-a-b)), -.5, .5)
-  return [x + refine(score(x-1,y), score(x+1,y)), y + refine(score(x,y-1), score(x,y+1))]
+  let power=0
+  for(let j=m;j<h-m;j+=step) for(let i=m;i<w-m;i+=step) power+=ref[j*w+i]**2
+  const confidence=best/Math.sqrt(power+1e-8)
+  return [x + refine(score(x-1,y), score(x+1,y)), y + refine(score(x,y-1), score(x,y+1)), confidence]
 }
 
 function sample(frame, w, dx, dy) {
@@ -87,7 +90,7 @@ function dual(x,y) {
 // frames onto those maps to recover deviations in speed and elevation.
 // Constrain the direction to the guided orbit where the evidence is weak.
 // Invalid margins, clipped highlights and deep shadows would bias the fit.
-function lamps(frames, mean, w) {
+function lamps(frames, mean, w, phases) {
   const n = frames.length, step = Math.max(1, Math.ceil(mean.length / 8192))
   const border = Math.ceil(Math.min(w,mean.length/w)*.06)
   const indices = []
@@ -103,8 +106,8 @@ function lamps(frames, mean, w) {
     }
     return v
   })
-  const x = frames.map((_,i) => Math.sin(2*Math.PI*i/n))
-  const y = frames.map((_,i) => -Math.cos(2*Math.PI*i/n))
+  const x = center(phases.map(t=>Math.sin(t)))
+  const y = center(phases.map(t=>-Math.cos(t)))
   const [a,b] = dual(x,y), u = plane(m), v = plane(m)
   for (let k=0; k<n; k++) for (let i=0; i<m; i++) {
     u[i] += a[k]*field[k][i]
@@ -125,22 +128,32 @@ function flatten(a, w) {
 export function reconstruct(input, w) {
   const ref = texture(input[0],w), n = input.length, size = ref.length
   const mean = plane(size), shifts = [], frames = []
-  for (const f of input) {
-    const move = f === input[0] ? [0,0] : align(ref, f, w)
-    shifts.push(move)
-    const aligned = sample(f, w, ...move)
+  const phases=[]
+  let shaky=false
+  for (const [index,f] of input.entries()) {
+    const [dx,dy,confidence]=index===0?[0,0,1]:align(ref,f,w)
+    shifts.push([dx,dy])
+    const shift=Math.max(Math.abs(dx),Math.abs(dy))
+    if(shift>Math.max(3.5,Math.min(w,size/w)*.02)||confidence<.28)shaky=true
+    // Reject ambiguous matches and peaks on the search boundary. Keep
+    // each surviving exposure at its actual position around the orbit.
+    if(confidence<.12||shift>=clip(Math.round(Math.min(w,size/w)/40),9,12)-.25)continue
+    phases.push(index*2*Math.PI/input.length)
+    const aligned = sample(f, w, dx,dy)
     let sum=0
     for (let i=0; i<size; i++) sum+=aligned[i]
     const scale = 125/Math.max(16, sum/size)
     for (let i=0; i<size; i++) {
       aligned[i] = Math.min(255,Math.round(aligned[i]*scale))
-      mean[i] += aligned[i]/n
+      mean[i] += aligned[i]
     }
     frames.push(aligned)
   }
-  const [x,y] = lamps(frames,mean,w)
+  if(frames.length<Math.max(4,n*.65))throw Error('motion')
+  for(let i=0;i<size;i++)mean[i]/=frames.length
+  const [x,y] = lamps(frames,mean,w,phases)
   const [a,b] = dual(x,y), gx = plane(size), gy = plane(size)
-  for (let k=0; k<n; k++) {
+  for (let k=0; k<frames.length; k++) {
     const frame = frames[k]
     for (let i=0; i<size; i++) {
       const r = (frame[i]-mean[i])/Math.max(30,mean[i])
@@ -150,11 +163,14 @@ export function reconstruct(input, w) {
   }
   flatten(gx,w)
   flatten(gy,w)
-  return {w, h:size/w, mean, gx, gy, shifts, lights:[x,y]}
+  return {w, h:size/w, mean, gx, gy, shifts, shaky, count:frames.length, lights:[x,y]}
 }
 
 export function shade(surface, degrees, gain, color=false) {
   const {gx, gy, mean} = surface
+  // Surface axes are relative to the first lamp position and direction of
+  // travel. Rotate or reflect the virtual light instead of resampling pixels.
+  degrees=(degrees-(surface.start||0))*(surface.reverse?-1:1)
   const dx = Math.sin(degrees*Math.PI/180), dy = -Math.cos(degrees*Math.PI/180)
   const out = new Uint8ClampedArray(mean.length)
   for (let i=0; i<out.length; i++) {

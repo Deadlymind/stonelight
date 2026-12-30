@@ -3,6 +3,10 @@ export const text = {
   brand:'StoneLight', title:'StoneLight · Read worn inscriptions', guide:'How to film',
   intro:'Read worn inscriptions with a flashlight and a 20-second video.',
   film:'Film a stone', open:'Open video', sample:'Simulated example', return:'Use example',
+  noScript:'Turn on JavaScript to move the light or open a stone.',
+  lamp:'Where did the light start?', orbit:'Which way did it move?', clockwise:'Clockwise', reverse:'Anticlockwise',
+  check:'Check the light path. A wrong setting can make cuts look raised.',
+  shaky:'The camera moved or the frames were hard to align. Marks may be false. Prop up the phone and try again.',
   light:'Move the light', drag:'Drag over the stone or use the arrow keys.',
   directions:'Light direction', tilt:'Light height', strength:'Relief', level:'Strength',
   relight:'Relight', shape:'Shape only', original:'Original', view:'View',
@@ -26,6 +30,7 @@ export const text = {
   formats:'Already filmed a circle? Open a video your browser plays, 1–120 seconds and up to 256 MiB.',
   note:'Shape only reduces stains. Shadows and movement can create false marks.',
   errors:{
+    motion:'Too much movement to align the pictures. Prop up the phone and try again.',
     decode:'Choose a playable video, such as MP4 or WebM. This file could not be read.',
     size:'This video is over 256 MiB. Trim it to one slow circle.',
     length:'Choose a video between 1 second and 2 minutes long.',

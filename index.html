@@ -4,45 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3efe5">
-  <title></title>
+  <title>StoneLight · Read worn inscriptions</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <header>
-    <div class="identity"><img src="./icon.svg" alt=""><h1 data-copy="brand"></h1></div>
-    <button id="help" class="plain"><i data-icon="question"></i><span data-copy="guide"></span></button>
+    <div class="identity"><img src="./icon.svg" alt=""><h1 data-copy="brand">StoneLight</h1></div>
+    <button id="help" class="plain"><i data-icon="question"></i><span data-copy="guide">How to film</span></button>
   </header>
   <main>
     <div class="intro">
-      <p data-copy="intro"></p>
+      <p data-copy="intro">Read worn inscriptions with a flashlight and a 20-second video.</p>
       <div class="actions">
-        <button id="film" class="primary"><i data-icon="video"></i><span data-copy="film"></span></button>
-        <button id="open"><i data-icon="folder"></i><span data-copy="open"></span></button>
+        <button id="film" class="primary"><i data-icon="video"></i><span data-copy="film">Film a stone</span></button>
+        <button id="open"><i data-icon="folder"></i><span data-copy="open">Open video</span></button>
         <input type="file" hidden id="file" accept="video/*">
       </div>
     </div>
-    <div class="notice" hidden role="alert"><span id="error"></span><button class="plain" id="dismiss" data-copy="close"></button></div>
+    <div class="notice" hidden role="alert"><span id="error"></span><button class="plain" id="dismiss" data-copy="close">Close</button></div>
     <section class="workspace">
       <div class="viewer">
         <div class="stage">
-          <div id="surface">
+          <img class="preview" src="./preview.jpg" alt="" width="1320" height="900">
+          <div id="surface" hidden>
             <canvas id="stone" tabindex="0" aria-describedby="hint"></canvas>
             <div id="spot"><i data-icon="sun"></i></div>
           </div>
         </div>
+        <noscript data-copy="noScript">Turn on JavaScript to move the light or open a stone.</noscript>
         <div class="caption">
           <span id="source"></span>
-          <button id="reset" hidden class="plain"><i data-icon="undo"></i><span data-copy="return"></span></button>
-          <span id="hint" data-copy="drag"></span>
+          <button id="reset" hidden class="plain"><i data-icon="undo"></i><span data-copy="return">Use example</span></button>
+          <span id="hint" data-copy="drag">Drag over the stone or use the arrow keys.</span>
+        </div>
+        <div id="path" hidden>
+          <p id="shaky" hidden role="alert" data-copy="shaky">The camera moved or the frames were hard to align. Marks may be false. Prop up the phone and try again.</p>
+          <p data-copy="check">Check the light path. A wrong setting can make cuts look raised.</p>
+          <label><span data-copy="lamp">Where did the light start?</span><select id="firstLight"></select></label>
+          <label><span data-copy="orbit">Which way did it move?</span><select id="orbit">
+            <option value="1" data-copy="clockwise">Clockwise</option>
+            <option value="-1" data-copy="reverse">Anticlockwise</option>
+          </select></label>
         </div>
       </div>
       <aside>
         <div class="modes" role="group">
-          <button id="relight" aria-pressed="true" data-copy="relight"></button>
-          <button id="shape" aria-pressed="false" data-copy="shape"></button>
-          <button id="original" aria-pressed="false" data-copy="original"></button>
+          <button id="relight" aria-pressed="true" data-copy="relight">Relight</button>
+          <button id="shape" aria-pressed="false" data-copy="shape">Shape only</button>
+          <button id="original" aria-pressed="false" data-copy="original">Original</button>
         </div>
         <div id="controls">
           <div id="dial" aria-hidden="true">
@@ -51,36 +62,36 @@
             <div id="sphere"></div>
           </div>
           <div class="control">
-            <label for="angle" data-copy="directions"></label>
+            <label for="angle" data-copy="directions">Light direction</label>
             <output for="angle" id="deg"></output>
             <input type="range" min="0" max="360" id="angle" value="315">
           </div>
           <div class="control">
-            <label for="gain" data-copy="strength"></label>
+            <label for="gain" data-copy="strength">Relief</label>
             <output for="gain" id="multiple"></output>
             <input type="range" id="gain" min="0.3" max="5" step="0.1" value="2.2">
           </div>
         </div>
-        <button id="save"><i data-icon="download"></i><span data-copy="save"></span><small data-copy="saveFormat"></small></button>
+        <button id="save"><i data-icon="download"></i><span data-copy="save">Save picture</span><small data-copy="saveFormat">PNG</small></button>
         <div class="sr" role="status" id="status"></div>
       </aside>
     </section>
     <details>
-      <summary><i data-icon="shield"></i><span data-copy="local"></span></summary>
-      <p data-copy="privacy"></p>
+      <summary><i data-icon="shield"></i><span data-copy="local">Video stays on this device.</span></summary>
+      <p data-copy="privacy">Only site files come from the host. Your camera and video stay in this tab. Reloading clears them.</p>
     </details>
   </main>
   <footer>
-    <span data-copy="note"></span>
-    <nav><a href="https://github.com/Deadlymind/stonelight" data-copy="repo"></a><a href="https://deadlymind.com/en/loadout" data-copy="loadout"></a></nav>
+    <span data-copy="note">Shape only reduces stains. Shadows and movement can create false marks.</span>
+    <nav><a href="https://github.com/Deadlymind/stonelight" data-copy="repo">GitHub</a><a href="https://deadlymind.com/en/loadout" data-copy="loadout">More tools</a></nav>
   </footer>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="dialog-body">
-      <h2 id="guide-title" data-copy="guideTitle"></h2>
-      <p data-copy="guideIntro"></p>
+      <h2 id="guide-title" data-copy="guideTitle">One slow circle</h2>
+      <p data-copy="guideIntro">In shade or at dusk, use a separate flashlight. A lamp beside the phone will flatten the shadows.</p>
       <ol></ol>
-      <p data-copy="formats"></p>
-      <button id="closeGuide" class="primary" data-copy="close"></button>
+      <p data-copy="formats">Already filmed a circle? Open a video your browser plays, 1–120 seconds and up to 256 MiB.</p>
+      <button id="closeGuide" class="primary" data-copy="close">Close</button>
     </div>
   </dialog>
   <dialog id="capture" aria-labelledby="phase">
@@ -93,8 +104,8 @@
       <p id="message" role="status"></p>
       <progress hidden id="progress" max="40"></progress>
       <div class="actions">
-        <button id="start" hidden class="primary" data-copy="ready"></button>
-        <button id="cancel" data-copy="cancel"></button>
+        <button id="start" hidden class="primary" data-copy="ready">Start 20 seconds</button>
+        <button id="cancel" data-copy="cancel">Cancel</button>
       </div>
     </div>
   </dialog>

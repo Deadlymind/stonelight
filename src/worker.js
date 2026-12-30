@@ -11,7 +11,7 @@ self.onmessage=({data:{frames,width}})=>{
       return
     }
     self.postMessage(s,[gx.buffer,gy.buffer,mean.buffer])
-  } catch {
-    self.postMessage({error:'process'})
+  } catch(e) {
+    self.postMessage({error:e.message==='motion'?'motion':'process'})
   }
 }

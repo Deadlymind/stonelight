@@ -1,6 +1,7 @@
 // Run only in Actions. The app itself has no dependency on Playwright.
 import {strict as assert} from 'node:assert'
 import { chromium, firefox, webkit } from 'playwright'
+import {checkPage} from './access.mjs'
 import {server} from '../tools/serve.mjs'
 
 async function browserCheck(name,engine){
@@ -14,9 +15,10 @@ async function browserCheck(name,engine){
     page.setDefaultTimeout(15000)
     await page.goto('http://127.0.0.1:4406/')
     await page.waitForFunction(()=>document.getElementById('stone').width===1320)
-    for(const width of [390,360,1440]){
+    for(const width of [390,360,320,844,1440]){
       await page.setViewportSize({width,height:880})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      assert.deepEqual(await page.evaluate(checkPage),[])
       await page.click('#relight')
       await page.locator('#stone').click({position:{x:90,y:40}})
       const before=Number(await page.inputValue('#angle'))
@@ -77,6 +79,8 @@ async function browserCheck(name,engine){
       assert.equal(await page.innerText('#error'),'')
       await page.click('#shape')
       assert.equal(await page.locator('#stone').evaluate(c=>c.height),220)
+      await page.selectOption('#firstLight','180')
+      await page.selectOption('#orbit','-1')
       await page.click('#reset')
     }
     assert.deepEqual(errors,[])

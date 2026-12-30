@@ -32,7 +32,10 @@ jobs:
           node --check sw.js
 
       - name: Prove relief recovery on synthetic stones
-        run: node test/proof.mjs
+        run: |
+          node test/first.mjs
+          node test/orbit.mjs
+          node test/proof.mjs
 
       - name: Check Chromium, Firefox and WebKit
         run: |

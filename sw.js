@@ -1,6 +1,6 @@
 const prefix='stone-light-'
-const version=prefix+'2'
-const files=['./','./index.html','./404.html','./style.css','./icon.svg',
+const version=prefix+'3'
+const files=['./','./index.html','./404.html','./style.css','./icon.svg','./preview.jpg',
   './src/en.js','./src/film.js','./src/main.js','./src/example.js','./src/surface.js','./src/worker.js']
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(version).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting()))

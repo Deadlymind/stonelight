@@ -75,6 +75,8 @@ function paint(){
     }
   }
   ctx.putImageData(image,0,0)
+  $('surface').hidden=false
+  document.querySelector('.preview').hidden=true
 }
 function draw(){
   $('spot').style.left=point.x*100+'%'
@@ -105,6 +107,12 @@ function choose(next){
   $('hint').textContent=fixed?(model.demo?text.dayHint:text.originalHint):text.drag
   draw()
 }
+for(const [i,label] of text.positions.entries())$('firstLight').add(new Option(label,i*90))
+$('firstLight').onchange=$('orbit').onchange=()=>{
+  model.start=+$('firstLight').value
+  model.reverse=$('orbit').value==='-1'
+  draw()
+}
 function show(data){
   model=data
   const ratio=data.w/data.h
@@ -116,6 +124,10 @@ function show(data){
   image=ctx.createImageData(data.w,data.h)
   source.textContent=data.demo?text.sample:text.yours+' · '+text.frames
   $('reset').hidden=!!data.demo
+  $('path').hidden=!!data.demo
+  $('shaky').hidden=!data.shaky
+  $('firstLight').value=data.start||0
+  $('orbit').value=data.reverse?-1:1
   angle.value=315
   gain.value=2.2
   fromAngle()

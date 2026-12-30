@@ -18,9 +18,11 @@ The opening example is a procedural limestone carving. It demonstrates the viewe
 
 1. In shade or at dusk, prop up the phone facing the lettering. Keep the camera still.
 2. Begin with the flashlight above the inscription. Shine it across the surface from the side, outside the camera frame.
-3. Follow the guide clockwise once in 20 seconds. Keep the beam on the stone throughout. An existing clip should also show one full clockwise orbit, starting at the top.
+3. Follow the guide clockwise once in 20 seconds. Keep the beam on the stone throughout. An existing clip needs one full orbit. Check the first lamp position and direction below the result. Both can be changed without another import. The default is clockwise from the top.
 
-The app samples 40 pictures, without audio, at up to 480,000 pixels each. Imported video must be playable in the browser, 1–120 seconds, and at most 256 MiB. A worker aligns small translations using the stone texture, compensates for exposure, and estimates two surface slope components. A first estimate from the guided orbit lets the worker project the film back onto those slopes to refine the lamp directions. A broad background filter reduces uneven lighting. The lamp position remains approximate. Large movement, rotation, wet surfaces, hard shadows, incomplete or reversed orbits and strong daylight can produce false marks.
+The app samples 40 pictures, without audio, at up to 480,000 pixels each. Imported video must be playable in the browser, 1–120 seconds, and at most 256 MiB. A worker aligns small translations using the stone texture, compensates for exposure, and estimates two surface slope components. A first estimate from the guided orbit lets the worker project the film back onto those slopes to refine the lamp directions. A broad background filter reduces uneven lighting. The lamp position remains approximate. Large movement, rotation, wet surfaces, hard shadows, incomplete or incorrectly described orbits and strong daylight can produce false marks.
+
+The app flags large translations or weak texture matches and excludes badly aligned frames. If fewer than 65% (minimum four) remain it asks for another try. These checks cannot detect every false mark. Run `node test/orbit.mjs` for 32 additional synthetic films with known ideal shading, varying exposure, reversed direction, off-axis starts and up to seven pixels of shake. All 32 passed 0.9 correlation in this simulation with the supplied directions.
 
 ## Proof
 
@@ -34,7 +36,7 @@ Each stone is recorded twice. The original sharp, strong-light setup was already
 | Softer, more ambient light | 105 / 200 | 197 / 200 |
 | All 16 films | 295 / 400 | 396 / 400 |
 
-The gain is **25.25 letters per 100**. Required gain is at least 10 overall. Mean displacement error is 0.045 pixels and mean lamp direction error is 9.45°. Extra checks require at least 75% recognition overall, under 0.5 pixels mean displacement error and under 16° mean lamp error.
+The gain is **25.25 letters per 100**. Required gain is at least 10 overall. Mean displacement error is 0.034 pixels and mean lamp direction error is 9.40°. Extra checks require at least 75% recognition overall, under 0.5 pixels mean displacement error and under 16° mean lamp error.
 
 The reader knows the grid and alphabet. It matches shading templates for all 26 capitals using the same local filtering and scoring for all pictures. For single pictures it even gets the true camera shifts and light angles, and keeps the highest score over the entire film. The reconstructed result is always rendered at 315° and 2.2×, with the first frame as position reference. The reconstruction receives only pixels and width. This controlled comparison does not measure the ability to transcribe arbitrary historical writing.
 
