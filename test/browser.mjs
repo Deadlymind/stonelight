@@ -20,7 +20,8 @@ async function browserCheck(name,engine){
     await page.goto('http://127.0.0.1:4406/')
     await page.waitForFunction(()=>document.getElementById('stone').width===1320)
     for(const width of [390,360,320,844,1440]){
-      await page.setViewportSize({width,height:880})
+      await page.setViewportSize({width,height:width===844?390:880})
+      await page.evaluate(()=>scrollTo(0,0))
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       assert.deepEqual(await page.evaluate(checkPage),[])
       await page.click('#relight')

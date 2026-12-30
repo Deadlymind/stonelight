@@ -1,11 +1,13 @@
 const prefix='stone-light-'
-const cacheName=prefix+'5'
+const cacheName=prefix+'6'
 const files=[
   "/app.webmanifest",
   "/icon-180.png",
   "/icon-192.png",
   "/icon-512.png",
   "/icon.svg",
+  "/new-preview.webp",
+  "/new.css",
   "/preview.jpg",
   "/share.jpg",
   "/style.css",
@@ -18,7 +20,9 @@ const files=[
   "/src/storage.js",
   "/src/surface.js",
   "/src/words.js",
-  "/src/worker.js"
+  "/src/worker.js",
+  "/src/new/medallion.js",
+  "/fonts/bricolage-grotesque.woff2"
 ]
 // 'cacheName', 'prefix' and 'files' are defined in sw.js. Cache one
 // complete shell before activation, never use cookies to populate it.

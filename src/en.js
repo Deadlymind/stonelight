@@ -1,6 +1,8 @@
 // Visitor-facing English lives here, including the example inscription.
 export const text = {
   brand:'StoneLight', title:'StoneLight · Read worn inscriptions', guide:'How it works',
+  headline:'Read the stone', explain:'Move the light across worn letters. Try the carved owl, or bring your own stone.',
+  medallion:'NOCTUA',
   intro:'Read worn inscriptions with a flashlight and a 20-second video.',
   languageName:'English', missingTitle:'StoneLight · 404', missingCode:'404',
   directionValue:'{degrees}°', gainValue:'{multiple}×', values:'{direction}, {strength}',
@@ -46,7 +48,8 @@ export const text = {
   steps:[
     ['Steady the phone','Prop it up facing the stone. Fill the frame with the writing. Keep the phone still.'],
     ['Start at the top','Aim the beam across the surface at a low angle. Keep the light itself outside the picture.'],
-    ['Move clockwise','Make one full circle in 20 seconds. Pass the right edge at 5 s, the bottom at 10 s and the left at 15 s. Keep the beam on the writing.']
+    ['Move clockwise','Make one full circle in 20 seconds. Pass the right edge at 5 s, the bottom at 10 s and the left at 15 s. Keep the beam on the writing.'],
+    ['Read the result','Check the light path, then drag over the stone. Try Shape only to reduce stains. Write down what you see in Notes and save the picture.']
   ],
   formats:'Already filmed a circle? Open a video your browser plays, 1–120 seconds and up to 256 MiB.',
   note:'Shape only reduces stains. Shadows and movement can create false marks.',

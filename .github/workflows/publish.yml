@@ -48,9 +48,21 @@ jobs:
       - name: Pack the site
         run: |
           mkdir site
-          cp -r index.html 404.html style.css icon.svg preview.jpg app.webmanifest icon-*.png share.jpg sw.js src site
+          cp -r index.html 404.html style.css new.css icon.svg preview.jpg new-preview.webp app.webmanifest icon-*.png share.jpg sw.js src _new fonts site/
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
+
+      - name: Exercise both designs with Caddy
+        run: |
+          echo "127.0.0.1 stonelight.deadlymind.com another-app.deadlymind.com" | sudo tee -a /etc/hosts
+          docker run -d --name web -p 127.0.0.1:443:8443 -e HOST=stonelight.deadlymind.com -e OTHER=another-app.deadlymind.com \
+            -v "$PWD/site:/srv/sites/app/current:ro" -v "$PWD/test/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine
+          for attempt in {1..30}; do
+            if curl --noproxy '*' -ksf --max-time 3 https://stonelight.deadlymind.com/ >/dev/null; then break; fi
+            if [ "$attempt" -eq 30 ]; then docker logs web; exit 1; fi
+            sleep 1
+          done
+          node test/design.mjs
 
       # Upload the archive first so the checksum never points at an incomplete file.
       - name: Publish as the live release

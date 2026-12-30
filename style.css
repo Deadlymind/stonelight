@@ -267,6 +267,10 @@ footer a { white-space:normal }
   .identity { gap:5px }
   .intro button { font-size:13px }
 }
+@media(max-width:350px){
+  .identity h1 {font-size:15px}
+  header {gap:0}
+}
 @media(max-width:580px){
   .intro button { gap:5px }
   .intro .actions { gap:6px }
@@ -276,6 +280,12 @@ footer a { white-space:normal }
   .collection { margin-top:12px }
 }
 @media(max-height:450px) and (min-width:680px){
-  .intro { flex-direction:row; align-items:center }
-  .intro button { padding:6px }
+  header { padding-block:3px }
+  .intro { flex-direction:row; align-items:center; padding:6px 0 }
+  .intro p { font-size:16px; flex:1 1 36%; max-width:none }
+  .intro .actions { flex:1 1 53% }
+  .intro button { padding:5px; font-size:14px; flex-direction:row; gap:5px }
+  .stage { max-height:64vh; max-width:calc(64vh * var(--ratio,1.46)); margin-inline:auto }
+  #stone { max-height:64vh }
+  #dial { max-width:86px }
 }

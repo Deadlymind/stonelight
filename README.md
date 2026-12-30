@@ -16,6 +16,12 @@ Open [localhost on port 4406](http://localhost:4406/). The app caches its own fi
 
 The opening example is a procedural limestone carving. It demonstrates the viewer using a known surface, independently of the reconstruction proof. The inscription, carving and textures are drawn locally. No fonts or images are loaded from other sites. English copy is in `src/en.js`, including the example inscription, export warnings and missing-page text. `src/words.js` formats the values. Add `?pseudo=1` for bracketed test text. `node test/words.mjs` checks the static copies, placeholders and plural forms.
 
+## Two designs
+
+The classic design opens first. Use the button beside the language menu to try a different workspace with a carved owl, lighter controls and a dark option. Bricolage Grotesque and its OFL are included in `fonts/`. Both simulations are drawn from scratch. They share the same surface viewer, imports, files and local stones.
+
+A design change with the button sets a one-year Loadout preference cookie. Switching back clears it. Open [the new design locally](http://localhost:4406/?look=new) for a single visit. The offline cache fetches both pages without cookies and remembers the last one shown. The next-branch workflow serves the static site in Caddy and checks the cookie across two test hosts, theme, photo recovery in both directions, offline switching and missing pages.
+
 ## Capture
 
 1. In shade or at dusk, prop up the phone facing the lettering. Keep the camera still.

@@ -1,9 +1,9 @@
-import {mountFrame} from './frame.mjs'
+import {mountFrame,modern} from './frame.mjs'
 import {library,pack,unpack} from './storage.js'
 import {download,annotate,movie} from './exports.js'
 import {text,t,plural,decimal,translate} from './words.js'
 import {shade} from './surface.js'
-import {example} from './example.js'
+const {example}=await import(modern?'./new/medallion.js':'./example.js')
 import {camera, stopCamera, readFile, record, processFilm, readPhotos} from './film.js'
 
 const $=id=>document.getElementById(id)
@@ -79,7 +79,7 @@ function render(image,mode,degrees,point){
         data[j+1]=tint[j+1]*s
         data[j+2]=tint[j+2]*s
       }
-      data[j+3]=255
+      data[j+3]=demo?tint[j+3]:255
     }
   }
 }
@@ -132,8 +132,10 @@ function show(data,state={}){
   data.start=state.start??0
   data.reverse=state.reverse??false
   model=data
+  document.querySelector('.stage').classList.toggle('sample',!!data.demo)
   const ratio=data.w/data.h
   const frame=Math.max(.84,Math.min(1.6,ratio))
+  document.querySelector('.stage').style.setProperty('--ratio',frame)
   document.querySelector('.stage').style.aspectRatio=frame
   $('surface').style.width=Math.min(100,100*ratio/frame)+'%'
   stone.width=data.w

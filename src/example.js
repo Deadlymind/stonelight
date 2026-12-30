@@ -52,8 +52,8 @@ function tablet(ctx) {
   shape('M645 775L660 760L675 775L660 790Z')
 }
 
-function noise(scale,rand) {
-  const width=Math.ceil(w/scale)+2, height=Math.ceil(h/scale)+2
+export function noise(scale,rand,span=w,rise=h) {
+  const width=Math.ceil(span/scale)+2, height=Math.ceil(rise/scale)+2
   const cells=Float32Array.from({length:width*height},()=>rand()*2-1)
   return (x,y)=>{
     const u=x/scale, v=y/scale
