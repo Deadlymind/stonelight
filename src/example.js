@@ -54,7 +54,8 @@ function tablet(ctx) {
 
 export function noise(scale,rand,span=w,rise=h) {
   const width=Math.ceil(span/scale)+2, height=Math.ceil(rise/scale)+2
-  const cells=Float32Array.from({length:width*height},()=>rand()*2-1)
+  const cells=new Float32Array(width*height)
+  for(let i=0;i<cells.length;i++)cells[i]=rand()*2-1
   return (x,y)=>{
     const u=x/scale, v=y/scale
     const i=Math.floor(u), j=Math.floor(v), k=j*width+i
@@ -75,7 +76,9 @@ export function example() {
   tablet(ctx)
   const alpha=()=> {
     const data=ctx.getImageData(0,0,w,h).data
-    return Float32Array.from({length:w*h},(_,i)=>data[i*4+3]/255)
+    const mask=new Float32Array(w*h)
+    for(let i=0;i<mask.length;i++)mask[i]=data[i*4+3]/255
+    return mask
   }
   const carving=blur(blur(alpha(),w,4),w,3)
   ctx.clearRect(0,0,w,h)

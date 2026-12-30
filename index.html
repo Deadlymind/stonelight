@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="preload" as="image" href="./preview.jpg" fetchpriority="high">
   <script src="/language-start.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3efe5">
@@ -51,7 +52,7 @@
     <section class="workspace">
       <div class="viewer">
         <div class="stage">
-          <img class="preview" src="./preview.jpg" alt="" width="1320" height="900">
+          <img class="preview" src="./preview.jpg" fetchpriority="high" alt="" width="1320" height="900">
           <div id="surface" hidden>
             <canvas id="stone" data-label="light" tabindex="0" aria-describedby="hint"></canvas>
             <div id="spot"><i data-icon="sun"></i></div>

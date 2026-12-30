@@ -27,7 +27,8 @@ export async function photoWork(){
     }
     throw Error('Timeout '+el('error').textContent)
   }
-  await wait(()=>el('stone').width===160)
+  // A previous 160px stone can already be active after a design switch.
+  await wait(()=>!el('capture').open&&el('stone').width===160)
   const set=(id,value,event='input')=>{
     el(id).value=value
     el(id).dispatchEvent(new Event(event))

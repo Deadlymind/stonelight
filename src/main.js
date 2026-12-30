@@ -232,11 +232,27 @@ function openNew(surface,state){
   remember(surface)
   refresh()
 }
+// Let the browser paint the still before generating the full-size relief.
+// A missing image or a suspended tab must not block the interactive viewer.
+async function paintPreview(){
+  if(document.hidden)return
+  let timer
+  try{
+    await Promise.race([
+      document.querySelector('.preview').decode().then(()=>new Promise(done=>{
+        requestAnimationFrame(()=>requestAnimationFrame(done))
+      })),
+      new Promise(done=>{timer=setTimeout(done,1200)})
+    ])
+  }catch{ /* The generated example works even without the preview. */ }
+  finally{clearTimeout(timer)}
+}
 async function select(id,initial=false,remove=false){
   if(!initial&&(loading||active===id))return
   loading=true
   $('tool').inert=true
   try{
+    if(initial&&id==='example')await paintPreview()
     const row=book.rows.get(id)
     const subject=id==='example'?example():await book.read(id)
     if(!subject)throw Error('file')

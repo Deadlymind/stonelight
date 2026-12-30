@@ -126,12 +126,21 @@ function flatten(a, w) {
 }
 
 export function reconstruct(input, w) {
-  const ref = texture(input[0],w), n = input.length, size = ref.length
+  // Correlation on a finite patch can have an asymmetric peak even for
+  // identical pixels. Subpixel interpolation would turn that into shading.
+  const first=input[0]
+  const same=input.map(frame=>{
+    if(frame===first)return true
+    for(let i=0;i<first.length;i++)if(frame[i]!==first[i])return false
+    return true
+  })
+  if(same.every(Boolean))throw Error('flat')
+  const ref = texture(first,w), n = input.length, size = ref.length
   const mean = plane(size), shifts = [], frames = []
   const phases=[]
   let shaky=false
   for (const [index,f] of input.entries()) {
-    const [dx,dy,confidence]=index===0?[0,0,1]:align(ref,f,w)
+    const [dx,dy,confidence]=same[index]?[0,0,1]:align(ref,f,w)
     shifts.push([dx,dy])
     const shift=Math.max(Math.abs(dx),Math.abs(dy))
     if(shift>Math.max(3.5,Math.min(w,size/w)*.02)||confidence<.28)shaky=true

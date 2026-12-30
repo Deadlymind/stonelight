@@ -6,6 +6,7 @@ for(const file of ['./index.html','./_new/index.html']){
   const modern=file.includes('_new')
   for(const id of [modern?'explain':'intro','brand','film','open','photos']) assert.ok(html.includes(text[id]),'Static copy missing '+id)
   assert.match(html,modern?/src="[^"]*new-preview\.webp"/:/src="[^"]*preview\.jpg"/)
+  if(!modern)assert.match(html,/<link rel="preload" as="image" href="\.\/preview\.jpg" fetchpriority="high">/)
   assert(html.includes(modern?'look=classic':'look=new-kept'))
 }
 const load=file=>readFileSync(new URL('../'+file,import.meta.url))

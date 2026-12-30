@@ -5,6 +5,7 @@ import { chromium, firefox, webkit } from 'playwright'
 import {unmarked} from './labels.mjs'
 import {checkPage} from './access.mjs'
 import {photoWork,restored} from './work.mjs'
+import {review} from './review.mjs'
 import {serve} from '../tools/serve.mjs'
 const server=serve()
 
@@ -12,6 +13,7 @@ async function browserCheck(name,engine){
   const browser=await engine.launch()
   const errors=[]
   try {
+    if(name==='chromium')await review(browser,'http://127.0.0.1:4406/')
     const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})
     const page=await ctx.newPage()
     page.on('pageerror',err=>errors.push(err.message))

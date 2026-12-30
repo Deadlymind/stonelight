@@ -1,5 +1,5 @@
 const prefix='stone-light-'
-const cacheName=prefix+'9'
+const cacheName=prefix+'10'
 const files=[
   "/app.webmanifest",
   "/language-start.js",

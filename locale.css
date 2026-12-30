@@ -51,7 +51,8 @@ html[dir=rtl] .control label {text-align:start}
 html[dir=rtl] details p {margin-inline:24px 0}
 html[dir=rtl] .identity h1 {direction:ltr}
 html[dir=rtl] .language select {direction:rtl}
-html:not(:lang(en)) :is(button,summary,label,.intro h2,.intro p) {overflow-wrap:normal}
+html:not(:lang(en)) :is(button,summary,label,.intro p) {overflow-wrap:normal}
+html:not(:lang(en)) :is(.intro h2,.control label) {hyphens:auto;overflow-wrap:anywhere}
 html:not(:lang(en)) .modes {display:flex;flex-wrap:wrap}
 html:not(:lang(en)) .modes button {flex:1 1 0;min-width:min-content;padding-inline:3px}
 html:not(:lang(en)) :is(.actions,.exports) button {min-width:min-content}
@@ -100,3 +101,5 @@ html[data-look=new]:is(:lang(ja),:lang(zh),:lang(ko)) .intro h2 {
   html:not(:lang(en)) .exports button {flex-basis:100%}
   html:not(:lang(en)) .modes button {font-size:13px}
 }
+/* Reserve space for text doubled without zooming the rest of the layout. */
+html[data-look=new]:lang(uk) .intro h2 {font-size:7.5cqi;line-height:1.12}
