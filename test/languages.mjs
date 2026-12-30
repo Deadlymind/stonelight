@@ -19,6 +19,22 @@ const ready=(p,code)=>p.waitForFunction(code=>{
 },code)
 let pictures=0
 
+// Parse the HTTP response separately from the running app. HTML serialization
+// can spell a nonbreaking space as &nbsp; in a translated description.
+function packedPage(html){
+  const doc=new DOMParser().parseFromString(html,'text/html')
+  return {
+    lang:doc.documentElement.lang,
+    title:doc.querySelector('title').textContent,
+    alternatives:doc.querySelectorAll('link[hreflang]').length,
+    image:doc.querySelector('meta[property="og:image"]')?.content,
+    description:doc.querySelector('meta[name="description"]')?.content,
+    og:doc.querySelector('meta[property="og:description"]')?.content,
+    twitter:doc.querySelector('meta[name="twitter:description"]')?.content,
+    missing:doc.querySelector('.missing p')?.textContent
+  }
+}
+
 // Synthetic live track, no host camera, hardware or permission required.
 function fakeCamera(){
   navigator.mediaDevices.getUserMedia=async()=>{
@@ -116,11 +132,14 @@ async function exercise(look,lang){
   try{
     const response=await p.goto(host+query)
     assert.equal(response.status(),200)
-    const html=await response.text()
-    assert(html.includes('lang="'+lang+'"'))
-    assert.equal((html.match(/hreflang=/g)||[]).length,21)
-    assert(html.includes(lang==='en'?'/share.jpg':'/social/'+lang+'.jpg'))
-    assert(html.includes(w.intro))
+    const packed=await p.evaluate(packedPage,await response.text())
+    assert.equal(packed.lang,lang)
+    assert.equal(packed.title,w.title)
+    assert.equal(packed.alternatives,21)
+    assert.equal(packed.image,host+(lang==='en'?'share.jpg':'social/'+lang+'.jpg'))
+    assert.equal(packed.description,w.intro)
+    assert.equal(packed.og,w.intro)
+    assert.equal(packed.twitter,w.intro)
     await ready(p,lang)
     assert.equal(await p.title(),w.title)
     assert.equal(await p.locator('html').getAttribute('dir'),dir(lang))
@@ -249,7 +268,10 @@ async function exercise(look,lang){
     }
     const missing=await p.goto(host+'missing'+query)
     assert.equal(missing.status(),404)
-    assert((await missing.text()).includes(w.missing))
+    const errorPage=await p.evaluate(packedPage,await missing.text())
+    assert.equal(errorPage.lang,lang)
+    assert.equal(errorPage.title,w.missingTitle)
+    assert.equal(errorPage.missing,w.missing)
     await p.waitForFunction(label=>document.querySelector('.missing a')?.textContent===label,w.home)
     assert.equal(await p.title(),w.missingTitle)
     for(const viewport of widths){
