@@ -4,26 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3efe5">
-  <title>StoneLight · Read worn inscriptions</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" data-content="intro" content="Read worn inscriptions with a flashlight and a 20-second video.">
+  <link rel="canonical" href="https://stonelight.deadlymind.com/">
+  <meta property="og:title" data-content="brand" content="StoneLight">
+  <meta property="og:type" content="website">
+  <meta property="og:description" data-content="intro" content="Read worn inscriptions with a flashlight and a 20-second video.">
+  <meta property="og:url" content="https://stonelight.deadlymind.com/">
+  <meta property="og:image" content="https://stonelight.deadlymind.com/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" data-content="brand" content="StoneLight">
+  <meta name="twitter:description" data-content="intro" content="Read worn inscriptions with a flashlight and a 20-second video.">
+  <meta name="twitter:image" content="https://stonelight.deadlymind.com/share.jpg">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <title data-copy="title">StoneLight · Read worn inscriptions</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
+  <a class="skip" href="#tool" data-copy="skip">Skip to the stone</a>
   <header>
     <div class="identity"><img src="./icon.svg" alt=""><h1 data-copy="brand">StoneLight</h1></div>
-    <button id="help" class="plain"><i data-icon="question"></i><span data-copy="guide">How to film</span></button>
+    <button id="help" class="plain"><i data-icon="question"></i><span data-copy="guide">How it works</span></button>
+    <a class="switch" data-switch href="?look=new-kept" hidden><i data-icon="design"></i><span data-copy="newDesign">New design</span></a>
+    <label class="language"><i data-icon="globe"></i><select data-language></select></label>
   </header>
-  <main>
+  <main id="tool" tabindex="-1">
     <div class="intro">
       <p data-copy="intro">Read worn inscriptions with a flashlight and a 20-second video.</p>
       <div class="actions">
         <button id="film" class="primary"><i data-icon="video"></i><span data-copy="film">Film a stone</span></button>
         <button id="open"><i data-icon="folder"></i><span data-copy="open">Open video</span></button>
+        <button id="photos"><i data-icon="photos"></i><span data-copy="photos">Open photos</span></button>
+        <input type="file" hidden id="pictures" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
         <input type="file" hidden id="file" accept="video/*">
       </div>
     </div>
     <div class="notice" hidden role="alert"><span id="error"></span><button class="plain" id="dismiss" data-copy="close">Close</button></div>
+    <p id="storageWarning" hidden role="alert"></p>
     <section class="workspace">
       <div class="viewer">
         <div class="stage">
@@ -37,6 +59,7 @@
         <div class="caption">
           <span id="source"></span>
           <button id="reset" hidden class="plain"><i data-icon="undo"></i><span data-copy="return">Use example</span></button>
+          <button id="undo" hidden class="plain"><i data-icon="undo"></i><span data-copy="undo">Undo</span></button>
           <span id="hint" data-copy="drag">Drag over the stone or use the arrow keys.</span>
         </div>
         <div id="path" hidden>
@@ -73,17 +96,51 @@
           </div>
         </div>
         <button id="save"><i data-icon="download"></i><span data-copy="save">Save picture</span><small data-copy="saveFormat">PNG</small></button>
+        <button id="movie"><i data-icon="film"></i><span data-copy="saveMovie">Save a light sweep</span></button>
         <div class="sr" role="status" id="status"></div>
       </aside>
     </section>
-    <details>
-      <summary><i data-icon="shield"></i><span data-copy="local">Video stays on this device.</span></summary>
-      <p data-copy="privacy">Only site files come from the host. Your camera and video stay in this tab. Reloading clears them.</p>
-    </details>
+    <section class="collection">
+      <details id="notes">
+        <summary><i data-icon="notes"></i><span data-copy="notes">Notes</span></summary>
+        <div class="fields">
+          <label><span data-copy="reading">What I read</span><textarea id="reading" rows="3" maxlength="600" dir="auto" data-placeholder="readingLimit"></textarea></label>
+          <label><span data-copy="place">Place</span><input id="place" maxlength="180" dir="auto" data-placeholder="placeLimit"></label>
+          <label><span data-copy="date">Date</span><input type="date" id="date" min="0001-01-01" max="9999-12-31"></label>
+          <p data-copy="notesHint">Notes appear below the stone in your PNG and in the stone file.</p>
+        </div>
+      </details>
+      <details id="shelf">
+        <summary><i data-icon="folder"></i><span data-copy="shelf">Your stones</span></summary>
+        <div class="fields">
+          <p data-copy="stored">Stones and notes stay in this browser. Save a file before clearing site data.</p>
+          <div class="row" id="keptRow">
+            <label><span data-copy="recent">Saved on this device</span><select id="kept"></select></label>
+            <button id="reopen" data-copy="reopen">Open</button>
+          </div>
+          <button id="remove" hidden data-copy="remove">Remove stone</button>
+          <div class="row" id="trashRow" hidden>
+            <label><span data-copy="trash">Restore removed stone</span><select id="trash"></select></label>
+            <button id="restore" data-copy="reopen">Open</button>
+            <p data-copy="removed">Removed stones stay here until you restore them or clear this site’s data.</p>
+          </div>
+          <p data-copy="fileHint">Save a stone file to keep the adjustable light and notes on another device.</p>
+          <div class="row">
+            <button id="backup" data-copy="backup">Save stone file</button>
+            <button id="import" data-copy="importFile">Open stone file</button>
+            <input id="archive" type="file" hidden accept=".stone">
+          </div>
+        </div>
+      </details>
+    </section>
   </main>
   <footer>
+    <details id="privacy">
+      <summary><i data-icon="shield"></i><span data-copy="privacyTitle">Privacy</span></summary>
+      <p data-copy="privacy">The host receives requests for site files. Films, photos and notes stay on this device. This browser keeps the first frame, fitted surface and notes, including removed stones. Clear site data to erase them.</p><p data-copy="designCookie">If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.</p>
+    </details>
     <span data-copy="note">Shape only reduces stains. Shadows and movement can create false marks.</span>
-    <nav><a href="https://github.com/Deadlymind/stonelight" data-copy="repo">GitHub</a><a href="https://deadlymind.com/en/loadout" data-copy="loadout">More tools</a></nav>
+    <nav><a href="https://github.com/Deadlymind/stonelight" data-copy="repo">GitHub</a><a href="https://deadlymind.com/en/loadout" data-copy="loadout">Loadout</a></nav>
   </footer>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="dialog-body">
@@ -92,6 +149,15 @@
       <ol></ol>
       <p data-copy="formats">Already filmed a circle? Open a video your browser plays, 1–120 seconds and up to 256 MiB.</p>
       <button id="closeGuide" class="primary" data-copy="close">Close</button>
+    </div>
+  </dialog>
+  <dialog id="photoGuide" aria-labelledby="photoTitle">
+    <div class="dialog-body">
+      <h2 id="photoTitle" data-copy="photoTitle">Light the stone from each side</h2>
+      <p data-copy="photoHelp">Keep the camera still. Take 4–40 equally spaced photos around one full circle. Use the same size and name them in order, starting with 1.</p>
+      <p data-copy="photoHint">Choose them together. Check the starting side and direction below your stone.</p>
+      <button id="choosePhotos" class="primary" data-copy="choosePhotos">Choose photos</button>
+      <button id="closePhotos" data-copy="cancel">Cancel</button>
     </div>
   </dialog>
   <dialog id="capture" aria-labelledby="phase">

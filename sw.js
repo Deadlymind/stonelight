@@ -1,26 +1,77 @@
 const prefix='stone-light-'
-const version=prefix+'3'
-const files=['./','./index.html','./404.html','./style.css','./icon.svg','./preview.jpg',
-  './src/en.js','./src/film.js','./src/main.js','./src/example.js','./src/surface.js','./src/worker.js']
+const cacheName=prefix+'4'
+const files=[
+  "/app.webmanifest",
+  "/icon-180.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon.svg",
+  "/preview.jpg",
+  "/share.jpg",
+  "/style.css",
+  "/src/en.js",
+  "/src/example.js",
+  "/src/exports.js",
+  "/src/film.js",
+  "/src/frame.mjs",
+  "/src/main.js",
+  "/src/storage.js",
+  "/src/surface.js",
+  "/src/worker.js"
+]
+// 'cacheName', 'prefix' and 'files' are defined in sw.js. Cache one
+// complete shell before activation, never use cookies to populate it.
+const preference='/__last-view';
+const paths=['/','/?look=new','/404.html','/404.html?look=new'];
+const own=path=>new URL(path,self.location.origin).href;
+const plain=request=>new Request(own(request),{credentials:'omit',cache:'reload'});
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(version).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting()))
-})
+  event.waitUntil((async()=>{
+    const cache=await caches.open(cacheName);
+    await cache.addAll([...new Set([...paths,...files])].map(plain));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
-    for(const name of await caches.keys())
-      if(name.startsWith(prefix)&&name!==version) await caches.delete(name)
-    await self.clients.claim()
-  })())
-})
+    const cache=await caches.open(cacheName);
+    const previous=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==cacheName);
+    for(const key of previous){
+      const last=await (await caches.open(key)).match(preference);
+      if(last&&!await cache.match(preference))await cache.put(preference,last);
+      await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message',event=>{
+  const data=event.data;
+  if(data?.type!=='page'||!['classic','new'].includes(data.look))return;
+  event.waitUntil(caches.open(cacheName).then(cache=>cache.put(preference,new Response(data.look))));
+});
+
+async function navigate(request,url,cache) {
+  try {
+    // The network applies the shared preference and any explicit choice.
+    return await fetch(request);
+  } catch {
+    const requested=url.searchParams.get('look');
+    const last=await cache.match(preference);
+    const modern=requested?requested.startsWith('new'):last&&await last.text()==='new';
+    const found=['/','/index.html'].includes(url.pathname);
+    const key=(found?'/':'/404.html')+(modern?'?look=new':'');
+    const response=await cache.match(key,{ignoreVary:true});
+    return found?response:new Response(response.body,{status:404,headers:response.headers});
+  }
+}
 self.addEventListener('fetch',event=>{
-  const request=event.request
-  if(request.method!=='GET'||new URL(request.url).origin!==location.origin) return
+  const request=event.request;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin || request.method!=='GET')return;
   event.respondWith((async()=>{
-    const cache=await caches.open(version)
-    const hit=await cache.match(request,{ignoreSearch:true})
-    if(hit) return hit
-    try { return await fetch(request) }
-    catch { return new Response(await (await cache.match('./404.html')).text(),
-      {status:404,headers:{'Content-Type':'text/html; charset=utf-8'}}) }
-  })())
-})
+    const cache=await caches.open(cacheName);
+    if(request.mode==='navigate')return navigate(request,url,cache);
+    const hit=await cache.match(url.pathname,{ignoreVary:true});
+    return hit||fetch(request);
+  })());
+});

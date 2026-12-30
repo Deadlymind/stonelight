@@ -1,8 +1,11 @@
 // Run only in Actions. The app itself has no dependency on Playwright.
+import {readFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
 import { chromium, firefox, webkit } from 'playwright'
 import {checkPage} from './access.mjs'
-import {server} from '../tools/serve.mjs'
+import {photoWork,restored} from './work.mjs'
+import {serve} from '../tools/serve.mjs'
+const server=serve()
 
 async function browserCheck(name,engine){
   const browser=await engine.launch()
@@ -82,6 +85,31 @@ async function browserCheck(name,engine){
       await page.selectOption('#firstLight','180')
       await page.selectOption('#orbit','-1')
       await page.click('#reset')
+    }
+    await page.evaluate(photoWork)
+    await page.reload()
+    await page.waitForFunction(restored)
+    await page.click('#reset')
+    await page.click('#undo')
+    await page.waitForFunction(restored)
+    const png=page.waitForEvent('download')
+    await page.click('#save')
+    const pathPNG=await (await png).path()
+    const bytes=readFileSync(pathPNG)
+    assert.equal(bytes.readUInt32BE(16),640)
+    assert(bytes.readUInt32BE(20)>110)
+    await page.locator('#shelf summary').click()
+    const archive=page.waitForEvent('download')
+    await page.click('#backup')
+    const path=await (await archive).path()
+    await page.click('#remove')
+    await page.waitForFunction(()=>document.getElementById('stone').width===1320)
+    await page.setInputFiles('#archive',path)
+    await page.waitForFunction(restored)
+    if(name==='chromium'){
+      const movie=page.waitForEvent('download')
+      await page.click('#movie')
+      assert.match((await movie).suggestedFilename(),/\.(mp4|webm)$/)
     }
     assert.deepEqual(errors,[])
     console.log(name,'passed')

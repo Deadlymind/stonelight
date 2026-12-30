@@ -1,10 +1,19 @@
+import {mountFrame} from './frame.mjs'
+import {library,pack,unpack} from './storage.js'
+import {download,annotate,movie} from './exports.js'
 import {text} from './en.js'
 import {shade} from './surface.js'
 import {example} from './example.js'
-import {camera, stopCamera, readFile, record, processFilm} from './film.js'
+import {camera, stopCamera, readFile, record, processFilm, readPhotos} from './film.js'
 
 const $=id=>document.getElementById(id)
 const icons={
+  globe:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12 M2 12H22 M12 2C6 6 6 18 12 22C18 18 18 6 12 2',
+  design:'M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3 M3 9H21 M10 9V21',
+  photos:'M6 16V5Q6 3 8 3H19Q21 3 21 5V15Q21 17 19 17H6 M6 15L12 9L15 12L17 10L21 14 M3 7V19Q3 21 5 21H17 M10 7H11',
+  notes:'M5 3H19V21H5Z M9 8H15 M9 12H15 M9 16H12',
+  film:'M3 4H21V20H3Z M7 4V20 M17 4V20 M3 9H7 M3 15H7 M17 9H21 M17 15H21',
+  night:'M21 14A10 10 0 0 1 10 3A10 10 0 1 0 21 14Z',
   question:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12 M9 9A3 3 0 1 1 14 11L12 13V14 M12 17H12.01',
   sun:'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12 M12 1V4 M12 20V23 M1 12H4 M20 12H23 M4 4L6 6 M18 18L20 20 M20 4L18 6 M6 18L4 20',
   video:'M4 5H13Q15 5 15 7V17Q15 19 13 19H4Q2 19 2 17V7Q2 5 4 5 M15 10L22 6V18L15 14',
@@ -13,6 +22,8 @@ const icons={
   undo:'M8 4L3 9L8 14 M3 9H15A6 6 0 0 1 15 21H10',
   download:'M12 2V15 M6 9L12 15L18 9 M3 15V20Q3 21 4 21H20Q21 21 21 20V15'
 }
+$('help').setAttribute('aria-label',text.guide)
+document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=text[el.dataset.placeholder])
 document.title=text.title
 document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=text[el.dataset.copy])
 document.querySelectorAll('[data-icon]').forEach(el=>{
@@ -44,14 +55,13 @@ for(let i=0;i<72;i++){
   $('rose').append(line)
 }
 
-function paint(){
-  pending=0
+function render(image,mode,degrees,point){
   const original=mode==='original', color=mode!=='shape'
   const {w,h,tint,demo}=model
   const data=image.data
   if(original) data.set(tint)
   else {
-    const values=shade(model,+angle.value,+gain.value,color)
+    const values=shade(model,degrees,+gain.value,color)
     const px=point.x*w,py=point.y*h
     for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++){
       const j=4*i
@@ -74,11 +84,16 @@ function paint(){
       data[j+3]=255
     }
   }
+}
+function paint(){
+  pending=0
+  render(image,mode,+angle.value,point)
   ctx.putImageData(image,0,0)
   $('surface').hidden=false
   document.querySelector('.preview').hidden=true
 }
 function draw(){
+  if(!loading)remember()
   $('spot').style.left=point.x*100+'%'
   $('spot').style.top=point.y*100+'%'
   $('deg').value=angle.value+'°'
@@ -101,6 +116,7 @@ function choose(next){
   for(const btn of document.querySelectorAll('.modes button'))
     btn.setAttribute('aria-pressed',btn.id===next)
   angle.disabled=gain.disabled=fixed
+  $('movie').hidden=fixed
   controls.classList.toggle('inactive',fixed)
   stone.tabIndex=fixed?-1:0
   $('spot').hidden=fixed
@@ -113,7 +129,10 @@ $('firstLight').onchange=$('orbit').onchange=()=>{
   model.reverse=$('orbit').value==='-1'
   draw()
 }
-function show(data){
+function show(data,state={}){
+  loading=true
+  data.start=state.start??0
+  data.reverse=state.reverse??false
   model=data
   const ratio=data.w/data.h
   const frame=Math.max(.84,Math.min(1.6,ratio))
@@ -122,16 +141,19 @@ function show(data){
   stone.width=data.w
   stone.height=data.h
   image=ctx.createImageData(data.w,data.h)
-  source.textContent=data.demo?text.sample:text.yours+' · '+text.frames
-  $('reset').hidden=!!data.demo
+  source.textContent=data.demo?text.sample:text.yours
+  $('reset').hidden=$('remove').hidden=active==='example'
   $('path').hidden=!!data.demo
   $('shaky').hidden=!data.shaky
   $('firstLight').value=data.start||0
   $('orbit').value=data.reverse?-1:1
-  angle.value=315
-  gain.value=2.2
+  angle.value=state.angle??315
+  gain.value=state.gain??2.2
+  for(const key of ['reading','place','date'])$(key).value=state[key]||''
   fromAngle()
-  choose('relight')
+  if(state.point)point=state.point
+  choose(state.mode||'relight')
+  loading=false
 }
 function pointer(el,callback){
   function update(e) {
@@ -164,19 +186,141 @@ stone.onkeydown=e=>{
 angle.oninput=fromAngle
 gain.oninput=draw
 for(const btn of document.querySelectorAll('.modes button')) btn.onclick=()=>choose(btn.id)
-$('reset').onclick=()=>show(example())
+let book,active,previous,loading=true
+function settings(){
+  return {mode,angle:+angle.value,gain:+gain.value,point,start:model.start||0,reverse:!!model.reverse,
+    reading:$('reading').value,place:$('place').value,date:$('date').value}
+}
+function remember(surface){
+  if(loading||!active)return
+  book.write({id:active,settings:settings(),sample:!!model.demo},{active,previous},surface)
+}
+function refresh(){
+  $('undo').hidden=!previous
+  $('kept').replaceChildren()
+  $('trash').replaceChildren()
+  const list=[...book.rows.values()].sort((a,b)=>b.changed-a.changed)
+  for(const row of list){
+    if(row.id==='example')continue
+    const {reading,place}=row.settings
+    const changed=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'medium'}).format(row.changed)
+    const label=new Intl.ListFormat(document.documentElement.lang,{type:'unit'}).format([place||reading.slice(0,36)||text.yours,changed])
+    const menu=$(row.removed?'trash':'kept')
+    menu.add(new Option(label,row.id))
+  }
+  for(const id of ['kept','trash'])$(id+'Row').hidden=!$(id).length
+}
+for(const id of ['reading','place','date'])$(id).oninput=()=>{remember();refresh()}
+function openNew(surface,state){
+  previous=active
+  active=crypto.randomUUID()
+  show(surface,state)
+  remember(surface)
+  refresh()
+}
+async function select(id,initial=false,remove=false){
+  if(!initial&&(loading||active===id))return
+  loading=true
+  $('tool').inert=true
+  try{
+    const row=book.rows.get(id)
+    const subject=id==='example'?example():await book.read(id)
+    if(!subject)throw Error('file')
+    if(remove)book.write({...book.rows.get(active),removed:true})
+    if(!initial)previous=active
+    active=id
+    show(subject,row?.settings)
+    if(!initial)remember()
+    refresh()
+  }catch{
+    if(initial){
+      active='example'
+      show(example())
+      refresh()
+    }
+    error(text.errors.file)
+  }finally{
+    loading=false
+    $('tool').inert=false
+  }
+  if(!initial)stone.focus()
+}
+$('reset').onclick=()=>select('example')
+$('remove').onclick=()=>select('example',false,true)
+$('undo').onclick=()=>select(previous)
+$('reopen').onclick=()=>select($('kept').value)
+$('restore').onclick=()=>select($('trash').value)
+$('backup').onclick=()=>download(pack(model,settings()),'stonelight.stone')
+$('import').onclick=()=>$('archive').click()
+$('archive').onchange=async e=>{
+  const [file]=e.target.files
+  e.target.value=''
+  if(!file)return
+  const signal=begin(text.opening,text.local)
+  try{
+    const data=await unpack(file)
+    if(!signal.aborted){
+      openNew(data.stone,data.settings)
+      end()
+      stone.focus()
+    }
+  }catch{
+    if(!signal.aborted){end();error(text.errors.file)}
+  }
+}
+$('photos').onclick=()=>$('photoGuide').showModal()
+$('closePhotos').onclick=()=>$('photoGuide').close()
+$('choosePhotos').onclick=()=>{$('photoGuide').close();$('pictures').click()}
+$('pictures').onchange=async e=>{
+  const files=[...e.target.files]
+  e.target.value=''
+  if(!files.length)return
+  const signal=begin(text.loadingPhotos,text.local)
+  $('progress').max=files.length
+  $('progress').hidden=false
+  try{
+    const data=await readPhotos(files,signal,n=>$('progress').value=n)
+    await analyze(data,signal)
+  }catch(e){fail(e,signal)}
+}
 $('save').onclick=()=>{
-  if (pending) {cancelAnimationFrame(pending);paint()}
-  stone.toBlob(blob=>{
+  if(pending){cancelAnimationFrame(pending);paint()}
+  const {reading,place,date}=settings()
+  const stamp=date?new Intl.DateTimeFormat(document.documentElement.lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(date)):''
+  const name='stonelight-'+mode+'.png'
+  const lines=[reading.trim(),place.trim(),stamp,model.shaky?text.shaky:''].filter(Boolean)
+  annotate(stone,lines).toBlob(blob=>{
     if(!blob){error(text.savingFailed);return}
-    const link=document.createElement('a')
-    link.download='stonelight-'+mode+'.png'
-    link.href=URL.createObjectURL(blob)
-    link.click()
-    setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+    download(blob,name)
     status.textContent=text.saved
   },'image/png')
 }
+$('movie').onclick=async()=>{
+  const signal=begin(text.rendering,text.movieHint)
+  $('progress').hidden=false
+  $('progress').max=72
+  const temp=document.createElement('canvas')
+  temp.width=model.w
+  temp.height=model.h
+  const pen=temp.getContext('2d'), frame=pen.createImageData(model.w,model.h)
+  function drawTurn(delta){
+    const degrees=(+angle.value+delta)%360
+    const a=degrees*Math.PI/180
+    render(frame,mode,degrees,{x:.5+.39*Math.sin(a),y:.5-.39*Math.cos(a)})
+    pen.putImageData(frame,0,0)
+    return temp
+  }
+  try{
+    const blob=await movie(model.w,model.h,drawTurn,signal,n=>$('progress').value=n)
+    if(signal.aborted)return
+    end()
+    download(blob,blob.type==='video/mp4'?'stonelight.mp4':'stonelight.webm')
+    status.textContent=text.movieReady
+  }catch{fail(Error('movie'),signal)}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&task&&phase.textContent===text.rendering){end();error(text.errors.movie)}
+})
 
 const capture=$('capture'), video=$('camera'), message=$('message'), phase=$('phase')
 let task
@@ -188,6 +332,7 @@ $('dismiss').onclick=()=>error('')
 function begin(title,description){
   error('')
   task=new AbortController()
+  $('progress').max=40
   phase.textContent=title
   message.textContent=description
   $('start').hidden=$('preview').hidden=$('progress').hidden=true
@@ -224,7 +369,7 @@ async function analyze(data,signal){
   message.textContent=text.local
   const result=await processFilm(data,signal)
   if(signal.aborted) return
-  show(result)
+  openNew(result)
   end()
   stone.focus()
 }
@@ -263,5 +408,11 @@ $('file').onchange=async e=>{
     await analyze(frames,signal)
   } catch(e){fail(e,signal)}
 }
-show(example())
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})
+mountFrame(text,{pending:()=>!!task||loading||book?.pending()})
+book=await library(reason=>{
+  $('storageWarning').textContent=text[reason]
+  $('storageWarning').hidden=false
+})
+previous=book.last?.previous
+await select(book.last?.active||'example',true)
+document.documentElement.dataset.ready='true'

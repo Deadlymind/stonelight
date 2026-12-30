@@ -1,6 +1,8 @@
 # StoneLight
 
-Read a worn inscription by moving a virtual light across a stone. Film one clockwise orbit of a separate flashlight or open an existing video. **Relight** keeps the surface colour. **Shape only** removes the estimated colour and stains. **Original** shows the first frame. Drag on the picture or dial, use the two sliders, or focus the picture and press Left and Right for direction and Up and Down for relief. Save a PNG of the current view.
+[Open StoneLight](https://stonelight.deadlymind.com/)
+
+Read a worn inscription by moving a virtual light across a stone. Film one clockwise orbit of a separate flashlight or open an existing video. **Relight** keeps the surface colour. **Shape only** removes the estimated colour and stains. **Original** shows the first frame. Drag on the picture or dial, use the two sliders, or focus the picture and press Left and Right for direction and Up and Down for relief. Save a PNG of the current view. Add a reading, place or date in **Notes** to include them beneath the picture. In Relight or Shape, **Save a light sweep** records one silent turn as WebM or MP4 on browsers with canvas recording support.
 
 ## Run locally
 
@@ -10,7 +12,7 @@ Use Node.js 22.16 or newer. No build or dependencies are required.
 node tools/serve.mjs
 ```
 
-Open [localhost on port 4406](http://localhost:4406/). The app caches its own files for the next offline visit. Camera access requires HTTPS or localhost. The host receives requests for the site files. Videos and frames stay in this tab and are discarded on reload. Save a picture before leaving.
+Open [localhost on port 4406](http://localhost:4406/). The app caches its own files for the next offline visit. Camera access requires HTTPS or localhost. The host receives requests for the site files. Films and photos stay on this device. IndexedDB keeps each stone’s reduced first frame, fitted surface, lamp settings and notes. The other frames are discarded. Reload restores your most recent work. **Your stones** reopens earlier work. Undo returns to the previous stone after a switch or removal. Removed stones stay recoverable until you clear site data. This browser may also discard site data. **Save stone file** exports an editable .stone file with the same maps, first frame and notes for another device. If storage is full, blocked or changed by another tab, save a file before leaving.
 
 The opening example is a procedural limestone carving. It demonstrates the viewer using a known surface, independently of the reconstruction proof. The inscription, carving and textures are drawn locally. No fonts or images are loaded from other sites. English copy is in `src/en.js`.
 
@@ -20,7 +22,9 @@ The opening example is a procedural limestone carving. It demonstrates the viewe
 2. Begin with the flashlight above the inscription. Shine it across the surface from the side, outside the camera frame.
 3. Follow the guide clockwise once in 20 seconds. Keep the beam on the stone throughout. An existing clip needs one full orbit. Check the first lamp position and direction below the result. Both can be changed without another import. The default is clockwise from the top.
 
-The app samples 40 pictures, without audio, at up to 480,000 pixels each. Imported video must be playable in the browser, 1–120 seconds, and at most 256 MiB. A worker aligns small translations using the stone texture, compensates for exposure, and estimates two surface slope components. A first estimate from the guided orbit lets the worker project the film back onto those slopes to refine the lamp directions. A broad background filter reduces uneven lighting. The lamp position remains approximate. Large movement, rotation, wet surfaces, hard shadows, incomplete or incorrectly described orbits and strong daylight can produce false marks.
+**Open photos** accepts 4–40 stills instead of a film. Keep the phone still and take pictures at equal intervals around the circle, without repeating the first light position. Use matching dimensions and number the files in capture order. JPEG, PNG, WebP and browser-readable HEIC/HEIF are accepted, up to 32 megapixels and 32 MiB each, 256 MiB together.
+
+From video, the app samples 40 pictures, without audio, at up to 480,000 pixels each. Imported video must be playable in the browser, 1–120 seconds, and at most 256 MiB. A worker aligns small translations using the stone texture, compensates for exposure, and estimates two surface slope components. A first estimate from the guided orbit lets the worker project the film back onto those slopes to refine the lamp directions. A broad background filter reduces uneven lighting. The lamp position remains approximate. Large movement, rotation, wet surfaces, hard shadows, incomplete or incorrectly described orbits and strong daylight can produce false marks.
 
 The app flags large translations or weak texture matches and excludes badly aligned frames. If fewer than 65% (minimum four) remain it asks for another try. These checks cannot detect every false mark. Run `node test/orbit.mjs` for 32 additional synthetic films with known ideal shading, varying exposure, reversed direction, off-axis starts and up to seven pixels of shake. All 32 passed 0.9 correlation in this simulation with the supplied directions.
 
@@ -42,6 +46,6 @@ The reader knows the grid and alphabet. It matches shading templates for all 26 
 
 ## Checks and limits
 
-The local proof and sample viewer in desktop Chrome at 360, 390 and 1440 CSS pixels were checked. GitHub Actions runs the proof and checks the browser interface in Chromium, Firefox and WebKit before packaging the static site in the `live` release. Chromium also imports a synthetic WebM offline. No deployment is configured.
+The local proof and sample viewer in desktop Chrome at 360, 390 and 1440 CSS pixels were checked. GitHub Actions runs the proof and checks the browser interface in Chromium, Firefox and WebKit before packaging the static site in the `live` release. Chromium also imports a synthetic WebM offline. The separate next branch workflow only checks changes. Test the static preview and icon sizes with `node test/first.mjs`, and file round trips with `node test/storage.mjs`. Browser checks exercise photo import, offline recovery, undo and export.
 
 Not tested on a real phone or an actual evening inscription. Check live focus, camera permissions, recording stability, directional accuracy and readability on a real stone. Video format support and download behaviour depend on the browser.

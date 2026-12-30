@@ -34,6 +34,7 @@ jobs:
       - name: Prove relief recovery on synthetic stones
         run: |
           node test/first.mjs
+          node test/storage.mjs
           node test/orbit.mjs
           node test/proof.mjs
 

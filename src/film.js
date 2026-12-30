@@ -22,7 +22,7 @@ function wait(video, event, signal, timeout=9000) {
 }
 
 function sampler(video) {
-  const w=video.videoWidth, h=video.videoHeight
+  const w=video.videoWidth||video.naturalWidth, h=video.videoHeight||video.naturalHeight
   if(Math.min(w,h)<64 || Math.max(w,h)/Math.min(w,h)>6) throw Error('dimensions')
   const scale = Math.min(1, Math.sqrt(480000/(w*h)), 1024/Math.max(w,h))
   const canvas=document.createElement('canvas')
@@ -30,8 +30,10 @@ function sampler(video) {
   const ctx=canvas.getContext('2d',{willReadFrequently:true})
   const frames = []
   let tint=null
-  function add() {
-    ctx.drawImage(video,0,0,width,height)
+  function add(source=video) {
+    ctx.fillStyle='#fff'
+    ctx.fillRect(0,0,width,height)
+    ctx.drawImage(source,0,0,width,height)
     const rgba=ctx.getImageData(0,0,width,height).data
     const grey=new Uint8Array(width*height)
     for(let i=0; i<grey.length; i++) {
@@ -42,6 +44,36 @@ function sampler(video) {
     frames.push(grey)
   }
   return {add,data:()=>({frames,width,tint})}
+}
+
+export async function readPhotos(files,signal,progress) {
+  if(files.length<4||files.length>40)throw Error('photoCount')
+  if(files.reduce((n,f)=>n+f.size,0)>LIMIT)throw Error('photoSize')
+  let grab,w,h
+  const sort=new Intl.Collator('en',{numeric:true})
+  for(const file of [...files].sort((a,b)=>sort.compare(a.name,b.name))){
+    signal.throwIfAborted()
+    if(!file.size||file.size>32*1024*1024||!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type))throw Error('photoFormat')
+    const img=new Image()
+    const url=URL.createObjectURL(file)
+    try{
+      img.src=url
+      try{await img.decode()}catch{throw Error('photoFormat')}
+      signal.throwIfAborted()
+      if(img.naturalWidth*img.naturalHeight>32e6)throw Error('photoSize')
+      if(!grab){
+        w=img.naturalWidth; h=img.naturalHeight
+        grab=sampler(img)
+      }
+      if(w!==img.naturalWidth||h!==img.naturalHeight)throw Error('photoDimensions')
+      grab.add(img)
+      progress(grab.data().frames.length)
+    }finally{
+      img.removeAttribute('src')
+      URL.revokeObjectURL(url)
+    }
+  }
+  return grab.data()
 }
 
 export async function readFile(file, signal, progress) {
