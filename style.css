@@ -120,7 +120,8 @@ input[type=range]::-moz-range-thumb { border:0; width:17px; height:17px; border-
 #save { width:100%; gap:10px; min-height:52px }
 small { font-size:11px; letter-spacing:.05em; color:var(--quiet) }
 details { margin-top:12px; width:fit-content }
-summary { width:fit-content; gap:7px; min-height:44px }
+summary { width:fit-content; max-width:100%; gap:7px; min-height:44px }
+summary span { min-width:0; overflow-wrap:anywhere; hyphens:auto }
 summary::-webkit-details-marker { display:none }
 summary i { height:17px; width:17px }
 summary:after { content:'+'; color:var(--ink); font-size:17px }
@@ -247,7 +248,13 @@ header .switch,.language { display:inline-flex; justify-content:center; align-it
 .fields input,.fields select,.fields textarea { cursor:auto; background:var(--bg); color:var(--ink); border:1px solid var(--quiet); font:16px/1.4 system-ui,sans-serif; padding:10px; min-height:44px; min-width:0; width:100%; border-radius:5px; resize:vertical }
 footer details { margin:0; min-width:120px }
 footer details[open] { min-width:min(100%,320px) }
-footer { align-items:baseline }
+footer { align-items:baseline; container:site-footer / inline-size }
+footer>* { max-width:100% }
+@container site-footer (width < 13em){
+  #privacy summary i { display:none }
+  #privacy summary { gap:5px }
+  #privacy summary:after { font-size:18px }
+}
 footer>span { flex:1 1 30% }
 footer a { white-space:normal }
 #progress { min-width:0 }

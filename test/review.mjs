@@ -24,14 +24,20 @@ export function enlarge(reset=false){
   const sizes=all.map(el=>parseFloat(getComputedStyle(el).fontSize))
   all.forEach((el,i)=>el.style.fontSize=2*sizes[i]+'px')
   const results=[]
-  for(const el of document.querySelectorAll('html,.intro h2,.control,.control label,.control output')){
-    if(el.scrollWidth>el.clientWidth+1)results.push([el.id||el.tagName,el.scrollWidth,el.clientWidth])
+  for(const el of document.querySelectorAll('html,.intro h2,.control,.control label,.control output,footer,#privacy,#privacy summary,#privacy summary span,#save,#save span,#save small')){
+    if(el.scrollWidth>el.clientWidth+1)results.push([el.id||el.dataset.copy||el.tagName,el.scrollWidth,el.clientWidth])
   }
   for(const el of document.querySelectorAll('.control')){
     const a=el.querySelector('label').getBoundingClientRect()
     const b=el.querySelector('output').getBoundingClientRect()
     if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1)
       results.push('overlap '+el.innerText)
+  }
+  if(document.documentElement.lang==='uk'){
+    const range=document.createRange()
+    range.selectNodeContents(document.querySelector('#privacy summary span'))
+    const lines=Array.from(range.getClientRects())
+    if(lines.some(r=>Math.abs(r.top-lines[0].top)>5))results.push('split Ukrainian privacy label')
   }
   return results
 }
@@ -126,6 +132,16 @@ export async function review(browser,home){
           const result=await p.evaluate(enlarge)
           await p.evaluate(enlarge,true)
           assert.deepEqual(result,[],[look,lang,width,height,JSON.stringify(result)].join(' '))
+          if(lang==='uk'&&width===320){
+            // Exercise a wide Cyrillic fallback independently of the host default.
+            const style=await p.addStyleTag({content:`
+              #privacy summary span, #save span {font-family:Verdana, "DejaVu Sans", sans-serif; font-weight:700}
+            `})
+            const wide=await p.evaluate(enlarge)
+            await p.evaluate(enlarge,true)
+            await style.evaluate(el=>el.remove())
+            assert.deepEqual(wide,[],[look,lang,width,'fallback',JSON.stringify(wide)].join(' '))
+          }
         }
       }
       await p.selectOption('[data-language]','en')

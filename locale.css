@@ -56,6 +56,10 @@ html:not(:lang(en)) :is(.intro h2,.control label) {hyphens:auto;overflow-wrap:an
 html:not(:lang(en)) .modes {display:flex;flex-wrap:wrap}
 html:not(:lang(en)) .modes button {flex:1 1 0;min-width:min-content;padding-inline:3px}
 html:not(:lang(en)) :is(.actions,.exports) button {min-width:min-content}
+/* Keep the image format and icon out of the label when text is doubled. */
+html:not([data-look=new]):not(:lang(en)) #save {flex-wrap:wrap;padding-inline:8px}
+html:not([data-look=new]):not(:lang(en)) #save small {flex:none}
+html:not(:lang(en)) #save span {max-width:100%;hyphens:auto;overflow-wrap:anywhere}
 html:not(:lang(en)) .intro .actions {align-items:stretch}
 html:not(:lang(en)) .fields input::placeholder,
 html:not(:lang(en)) .fields textarea::placeholder {font-size:14px}
@@ -103,3 +107,4 @@ html[data-look=new]:is(:lang(ja),:lang(zh),:lang(ko)) .intro h2 {
 }
 /* Reserve space for text doubled without zooming the rest of the layout. */
 html[data-look=new]:lang(uk) .intro h2 {font-size:7.5cqi;line-height:1.12}
+html:lang(uk) #privacy summary {font-size:clamp(13px,4vw,1em);letter-spacing:-.02em}
