@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync,existsSync} from 'node:fs'
 import {text as english} from '../src/en.js'
+import {languages,loadPack} from '../tools/packs.mjs'
 
 for(const path of ['index.html','404.html','_new/index.html','_new/404.html']){
   const url=new URL('../'+path,import.meta.url)
@@ -27,4 +28,17 @@ assert.match(t('captureTime',{seconds:4,side:'Left'}),/^⟦.*4.*Left.*⟧$/)
 assert.match(plural('frames',1),/^⟦.*1 frame⟧$/)
 assert.match(plural('frames',8),/^⟦.*8 frames⟧$/)
 assert.throws(()=>t('directionValue'))
+for(const lang of languages.slice(1)){
+  globalThis.loadoutWords=await loadPack(lang)
+  const w=await import('../src/words.js?'+lang)
+  assert.equal(w.locale,lang)
+  const rules=new Intl.PluralRules(lang)
+  for(const count of [1,2,4,5,8,13,21,22,40]){
+    const category=rules.select(count)
+    const expected=globalThis.loadoutWords.forms?.frames_other?.[category]||
+      globalThis.loadoutWords.words['frames_'+(category==='one'?'one':'other')]
+    const result=w.plural('frames',count).replace(/[\u2066\u2069⟦⟧]/g,'')
+    assert.equal(result,expected.replace('{count}',new Intl.NumberFormat(lang).format(count)))
+  }
+}
 console.log('Static text, pseudo language, interpolation and plural forms passed')

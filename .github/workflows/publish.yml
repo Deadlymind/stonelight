@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -30,6 +30,7 @@ jobs:
             node --input-type=module --check < "$file" || exit 1
           done
           node --check sw.js
+          node --check language-start.js
 
       - name: Prove relief recovery on synthetic stones
         run: |
@@ -41,14 +42,15 @@ jobs:
 
       - name: Check Chromium, Firefox and WebKit
         run: |
-          npm install --no-save --no-package-lock playwright
+          npm install --no-save --no-package-lock playwright@1.66.1
           npx playwright install --with-deps chromium firefox webkit
           node test/browser.mjs
 
       - name: Pack the site
         run: |
           mkdir site
-          cp -r index.html 404.html style.css new.css icon.svg preview.jpg new-preview.webp app.webmanifest icon-*.png share.jpg sw.js src _new fonts site/
+          cp -r index.html 404.html style.css new.css icon.svg preview.jpg new-preview.webp app.webmanifest icon-*.png share.jpg sw.js src _new fonts language-start.js locale.css locales social site/
+          node tools/pages.mjs
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 
@@ -62,7 +64,11 @@ jobs:
             if [ "$attempt" -eq 30 ]; then docker logs web; exit 1; fi
             sleep 1
           done
+          sleep 3
           node test/design.mjs
+      - name: Check all languages and exports on the packed site
+        timeout-minutes: 20
+        run: node test/languages.mjs
 
       # Upload the archive first so the checksum never points at an incomplete file.
       - name: Publish as the live release

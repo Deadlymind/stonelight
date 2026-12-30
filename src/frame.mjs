@@ -30,7 +30,7 @@ export function shareURL(hash=location.hash) {
   url.hash=hash;
   return url.href;
 }
-export function mountFrame(w,{languages={en:w.languageName},pending=()=>false}={}) {
+export function mountFrame(w,{languages={"en":"English","fr":"Français","ar":"العربية","tr":"Türkçe","es":"Español","de":"Deutsch","it":"Italiano","pt":"Português","nl":"Nederlands","pl":"Polski","ru":"Русский","uk":"Українська","hi":"हिन्दी","bn":"বাংলা","id":"Bahasa Indonesia","vi":"Tiếng Việt","ja":"日本語","ko":"한국어","zh":"简体中文","ur":"اردو"},pending=()=>false,onLanguage}={}) {
   const switcher=document.querySelector('[data-switch]');
   const language=document.querySelector('[data-language]');
   const theme=document.querySelector('[data-theme-toggle]');
@@ -46,8 +46,13 @@ export function mountFrame(w,{languages={en:w.languageName},pending=()=>false}={
     switcher.addEventListener('focus',prepare);
     switcher.addEventListener('pointerdown',prepare);
     switcher.addEventListener('click',prepare);
+    addEventListener('loadout-language',()=>{
+      prepare();
+      switcher.title=switcher.ariaLabel=modern?w.classicDesign:w.newDesign;
+    });
   }
   if(language){
+    language.replaceChildren();
     language.ariaLabel=w.language;
     language.title=w.language;
     for(const [id,name] of Object.entries(languages)){
@@ -55,12 +60,16 @@ export function mountFrame(w,{languages={en:w.languageName},pending=()=>false}={
       option.lang=id; option.dir='auto'; language.add(option);
     }
     language.value=document.documentElement.lang;
-    language.onchange=()=>{
+    language.onchange=async()=>{
+      const choice=language.value;
+      if(!await onLanguage(choice))return;
       const url=new URL(location.href);
-      url.searchParams.set('lang',language.value);
-      try{localStorage.setItem('loadout.language',language.value);}catch{}
-      if(pending()) window.open(url.href,'_blank','noopener');
-      else location.replace(url.href);
+      url.searchParams.set('lang',choice);
+      try{localStorage.setItem('loadout.language',choice);}catch{}
+      history.replaceState(history.state,'',url);
+      language.value=document.documentElement.lang;
+      language.title=language.ariaLabel=w.language;
+      dispatchEvent(new Event('loadout-language'));
     };
   }
   if(theme){
@@ -81,6 +90,7 @@ export function mountFrame(w,{languages={en:w.languageName},pending=()=>false}={
       set(next);
     };
     system.addEventListener('change',apply);
+    addEventListener('loadout-language',()=>set(document.documentElement.dataset.theme));
   }
   try { if('serviceWorker' in navigator) {
     const sw=navigator.serviceWorker;
@@ -92,6 +102,7 @@ export function mountFrame(w,{languages={en:w.languageName},pending=()=>false}={
     });
     sw.register('/sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(tell).catch(()=>{});
     addEventListener('pageshow',tell);
+    addEventListener('loadout-language',tell);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)tell();});
   } } catch { /* storage can be disabled */ }
 }

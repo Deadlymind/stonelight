@@ -1,9 +1,8 @@
 import {mountFrame,modern} from './frame.mjs'
 import {library,pack,unpack} from './storage.js'
 import {download,annotate,movie} from './exports.js'
-import {text,t,plural,decimal,translate} from './words.js'
+import {text,t,plural,decimal,translate,changeLanguage} from './words.js'
 import {shade} from './surface.js'
-const {example}=await import(modern?'./new/medallion.js':'./example.js')
 import {camera, stopCamera, readFile, record, processFilm, readPhotos} from './film.js'
 
 const $=id=>document.getElementById(id)
@@ -22,24 +21,35 @@ const icons={
   undo:'M8 4L3 9L8 14 M3 9H15A6 6 0 0 1 15 21H10',
   download:'M12 2V15 M6 9L12 15L18 9 M3 15V20Q3 21 4 21H20Q21 21 21 20V15'
 }
-$('help').setAttribute('aria-label',text.guide)
 translate()
+const {example}=await import(modern?'./new/medallion.js':'./example.js')
 document.querySelectorAll('[data-icon]').forEach(el=>{
   el.setAttribute('aria-hidden','true')
   el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[el.dataset.icon]+'"/></svg>'
 })
-document.querySelector('.modes').setAttribute('aria-label',text.view)
-for(const [name,body] of text.steps){
-  const li=document.createElement('li'), title=document.createElement('strong')
-  title.textContent=name
-  li.append(title,body)
-  document.querySelector('ol').append(li)
+function guide(){
+  const list=document.querySelector('ol')
+  list.replaceChildren()
+  for(const [name,body] of text.steps){
+    const li=document.createElement('li'), title=document.createElement('strong')
+    title.textContent=name
+    li.append(title,body)
+    list.append(li)
+  }
 }
-$('help').onclick=()=>$('guide').showModal()
+guide()
+function openGuide(id){
+  const dialog=$(id)
+  const first=dialog.querySelector('h2')
+  first.tabIndex=-1
+  first.autofocus=true
+  dialog.showModal()
+  dialog.scrollTop=0
+}
+$('help').onclick=()=>openGuide('guide')
 $('closeGuide').onclick=()=>$('guide').close()
 
 const stone=$('stone'), ctx=stone.getContext('2d')
-stone.setAttribute('aria-label',text.light)
 const controls=$('controls'), angle=$('angle'), gain=$('gain'), dial=$('dial')
 const source=$('source'), status=$('status')
 let model, image, mode='relight', pending=0
@@ -90,12 +100,15 @@ function paint(){
   $('surface').hidden=false
   document.querySelector('.preview').hidden=true
 }
+function showNumbers(){
+  $('deg').value=t('directionValue',{degrees:+angle.value})
+  $('multiple').value=t('gainValue',{multiple:decimal.format(+gain.value)})
+}
 function draw(){
   if(!loading)remember()
   $('spot').style.left=point.x*100+'%'
   $('spot').style.top=point.y*100+'%'
-  $('deg').value=t('directionValue',{degrees:+angle.value})
-  $('multiple').value=t('gainValue',{multiple:decimal.format(+gain.value)})
+  showNumbers()
   dial.style.setProperty('--rotation',angle.value+'deg')
   for(const input of [angle,gain]){
     const pct=100*(input.value-input.min)/(input.max-input.min)
@@ -118,10 +131,10 @@ function choose(next){
   controls.classList.toggle('inactive',fixed)
   stone.tabIndex=fixed?-1:0
   $('spot').hidden=fixed
-  $('hint').textContent=fixed?(model.demo?text.dayHint:text.originalHint):text.drag
+  say($('hint'),fixed?(model.demo?'dayHint':'originalHint'):'drag')
   draw()
 }
-for(const [i,label] of text.positions.entries())$('firstLight').add(new Option(label,i*90))
+$('firstLight').replaceChildren(...text.positions.map((label,i)=>new Option(label,i*90)))
 $('firstLight').onchange=$('orbit').onchange=()=>{
   model.start=+$('firstLight').value
   model.reverse=$('orbit').value==='-1'
@@ -182,6 +195,7 @@ stone.onkeydown=e=>{
   else gain.value=+gain.value+.1*delta
   fromAngle()
   status.textContent=t('values',{direction:$('deg').value,strength:$('multiple').value})
+  delete status.dataset.copy
 }
 angle.oninput=fromAngle
 gain.oninput=draw
@@ -238,7 +252,7 @@ async function select(id,initial=false,remove=false){
       show(example())
       refresh()
     }
-    error(text.errors.file)
+    error('errors.file')
   }finally{
     loading=false
     $('tool').inert=false
@@ -256,7 +270,7 @@ $('archive').onchange=async e=>{
   const [file]=e.target.files
   e.target.value=''
   if(!file)return
-  const signal=begin(text.opening,text.local)
+  const signal=begin('opening','local')
   try{
     const data=await unpack(file)
     if(!signal.aborted){
@@ -265,17 +279,17 @@ $('archive').onchange=async e=>{
       stone.focus()
     }
   }catch{
-    if(!signal.aborted){end();error(text.errors.file)}
+    if(!signal.aborted){end();error('errors.file')}
   }
 }
-$('photos').onclick=()=>$('photoGuide').showModal()
+$('photos').onclick=()=>openGuide('photoGuide')
 $('closePhotos').onclick=()=>$('photoGuide').close()
 $('choosePhotos').onclick=()=>{$('photoGuide').close();$('pictures').click()}
 $('pictures').onchange=async e=>{
   const files=[...e.target.files]
   e.target.value=''
   if(!files.length)return
-  const signal=begin(text.loadingPhotos,text.local)
+  const signal=begin('loadingPhotos','local')
   $('progress').max=files.length
   $('progress').hidden=false
   try{
@@ -290,13 +304,13 @@ $('save').onclick=()=>{
   const name='stonelight-'+mode+'.png'
   const lines=[reading.trim(),place.trim(),stamp,model.shaky?text.shaky:''].filter(Boolean)
   annotate(stone,lines).toBlob(blob=>{
-    if(!blob){error(text.savingFailed);return}
+    if(!blob){error('savingFailed');return}
     download(blob,name)
-    status.textContent=text.saved
+    say(status,'saved')
   },'image/png')
 }
 $('movie').onclick=async()=>{
-  const signal=begin(text.rendering,text.movieHint)
+  const signal=begin('rendering','movieHint')
   $('progress').hidden=false
   $('progress').max=72
   const temp=document.createElement('canvas')
@@ -315,17 +329,24 @@ $('movie').onclick=async()=>{
     if(signal.aborted)return
     end()
     download(blob,blob.type==='video/mp4'?'stonelight.mp4':'stonelight.webm')
-    status.textContent=text.movieReady
+    say(status,'movieReady')
   }catch{fail(Error('movie'),signal)}
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&task&&phase.textContent===text.rendering){end();error(text.errors.movie)}
+  if(document.hidden&&task&&phase.dataset.copy==='rendering'){end();error('errors.movie')}
 })
 
 const capture=$('capture'), video=$('camera'), message=$('message'), phase=$('phase')
-let task
+let task,countdown
+// Store a translation key on transient messages so a language change
+// can update a live dialog without restarting acquisition or export.
+function say(el,key){
+  if(key)el.dataset.copy=key
+  else delete el.dataset.copy
+  el.textContent=key?t(key):''
+}
 function error(msg){
-  $('error').textContent=msg
+  say($('error'),msg)
   $('error').parentElement.hidden=!msg
 }
 $('dismiss').onclick=()=>error('')
@@ -333,8 +354,9 @@ function begin(title,description){
   error('')
   task=new AbortController()
   $('progress').max=40
-  phase.textContent=title
-  message.textContent=description
+  countdown=null
+  say(phase,title)
+  say(message,description)
   $('start').hidden=$('preview').hidden=$('progress').hidden=true
   $('progress').value=0
   $('ring').style.transform='rotate(0deg)'
@@ -351,13 +373,13 @@ $('cancel').onclick=end
 capture.oncancel=e=>{e.preventDefault();end()}
 window.addEventListener('pagehide',()=>{if(task) end()})
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden && task && video.srcObject){end();error(text.errors.interrupted)}
+  if(document.hidden && task && video.srcObject){end();error('errors.interrupted')}
 })
 function fail(e,signal){
   if(signal.aborted) return
   end()
   const denial=['NotAllowedError','SecurityError'].includes(e.name)
-  error(denial?text.errors.denied:text.errors[e.message]||text.errors.camera)
+  error('errors.'+(denial?'denied':Object.hasOwn(text.errors,e.message)?e.message:'camera'))
 }
 async function analyze(data,signal){
   if(signal.aborted) return
@@ -365,8 +387,9 @@ async function analyze(data,signal){
   $('preview').hidden=true
   $('progress').hidden=false
   $('progress').removeAttribute('value')
-  phase.textContent=text.finish
-  message.textContent=text.local
+  countdown=null
+  say(phase,'finish')
+  say(message,'local')
   const result=await processFilm(data,signal)
   if(signal.aborted) return
   openNew(result)
@@ -374,23 +397,31 @@ async function analyze(data,signal){
   stone.focus()
 }
 $('film').onclick=async()=>{
-  const signal=begin(text.camera,text.permission)
+  const signal=begin('camera','permission')
   try{
     await camera(video,signal)
     if(signal.aborted) return
     $('start').hidden=$('preview').hidden=false
-    message.textContent=text.prompt
+    say(message,'prompt')
     $('start').focus()
   } catch(e){fail(e,signal)}
+}
+function showClock(){
+  phase.textContent=t('captureTime',{seconds:countdown.seconds,side:text.positions[countdown.side]})
 }
 $('start').onclick=async()=>{
   const signal=task.signal
   $('start').hidden=true
   $('cancel').focus()
-  message.textContent=text.recording
+  say(message,'recording')
+  delete phase.dataset.copy
   try{
     const frames=await record(video,signal,elapsed=>{
-      phase.textContent=t('captureTime',{seconds:Math.ceil((1-elapsed)*20),side:text.positions[Math.round(4*elapsed)%4]})
+      const seconds=Math.ceil((1-elapsed)*20),side=Math.round(4*elapsed)%4
+      if(countdown?.seconds!==seconds||countdown.side!==side){
+        countdown={seconds,side}
+        showClock()
+      }
       $('ring').style.transform='rotate('+360*elapsed+'deg)'
     })
     await analyze(frames,signal)
@@ -401,16 +432,54 @@ $('file').onchange=async e=>{
   const [file]=e.target.files
   if(!file) return
   e.target.value=''
-  const signal=begin(text.upload,text.local)
+  const signal=begin('upload','local')
   $('progress').hidden=false
   try {
     const frames=await readFile(file,signal,n=>$('progress').value=n)
     await analyze(frames,signal)
   } catch(e){fail(e,signal)}
 }
-mountFrame(text,{languages:{en:text.languageName},pending:()=>!!task||loading||book?.pending()})
+async function onLanguage(code){
+  if(!await changeLanguage(code))return false
+  guide()
+  text.positions.forEach((label,i)=>$('firstLight').options[i].text=label)
+  showNumbers()
+  if(countdown)showClock()
+  if(model)source.textContent=model.demo?text.sample:plural('frames',model.count)
+  if(!status.dataset.copy&&status.textContent)status.textContent=t('values',{direction:$('deg').value,strength:$('multiple').value})
+  if(book){
+    const current=[$('kept').value,$('trash').value]
+    refresh()
+    ;[$('kept').value,$('trash').value]=current
+  }
+  return true
+}
+mountFrame(text,{onLanguage,pending:()=>!!task||loading||book?.pending()})
+// Native modal dialogs make the header inert. Keep the language menu
+// reachable there as well, even while the camera is running.
+const language=document.querySelector('[data-language]')
+for(const heading of document.querySelectorAll('dialog h2')){
+  const title=document.createElement('div')
+  title.className='dialog-title'
+  const picker=language.parentElement.cloneNode(true)
+  const select=picker.querySelector('select')
+  delete select.dataset.language
+  select.dataset.dialogLanguage=''
+  const sync=()=>{
+    select.value=language.value
+    select.title=select.ariaLabel=text.language
+  }
+  sync()
+  addEventListener('loadout-language',sync)
+  select.onchange=()=>{
+    language.value=select.value
+    language.dispatchEvent(new Event('change'))
+  }
+  heading.before(title)
+  title.append(heading,picker)
+}
 book=await library(reason=>{
-  $('storageWarning').textContent=text[reason]
+  say($('storageWarning'),reason)
   $('storageWarning').hidden=false
 })
 previous=book.last?.previous

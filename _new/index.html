@@ -2,6 +2,7 @@
 <html lang="en" data-look="new">
 <head>
   <meta charset="utf-8">
+  <script src="/language-start.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta name="referrer" content="no-referrer">
@@ -27,12 +28,13 @@
   <link rel="stylesheet" href="/new.css">
   <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('loadout.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
+  <link rel="stylesheet" href="/locale.css">
 </head>
 <body>
   <a class="skip" href="#tool" data-copy="skip">Skip to the stone</a>
   <header>
     <div class="identity"><img src="./icon.svg" alt=""><h1 data-copy="brand">StoneLight</h1></div>
-    <button id="help" class="plain"><i data-icon="question"></i><span data-copy="guide">How it works</span></button>
+    <button id="help" data-label="guide" class="plain"><i data-icon="question"></i><span data-copy="guide">How it works</span></button>
     <a class="switch" data-switch href="?look=classic"><i data-icon="design"></i><span data-copy="classicDesign">Classic design</span></a>
     <label class="language"><i data-icon="globe"></i><select data-language></select></label>
     <button class="plain" data-theme-toggle><i data-icon="sun"></i><i data-icon="night"></i></button>
@@ -56,7 +58,7 @@
         <div class="stage sample">
           <img class="preview" src="./new-preview.webp" alt="" width="1024" height="1024">
           <div id="surface" hidden>
-            <canvas id="stone" tabindex="0" aria-describedby="hint"></canvas>
+            <canvas id="stone" data-label="light" tabindex="0" aria-describedby="hint"></canvas>
             <div id="spot"><i data-icon="sun"></i></div>
           </div>
         </div>
@@ -78,7 +80,7 @@
         </div>
       </div>
       <aside>
-        <div class="modes" role="group">
+        <div class="modes" data-label="view" role="group">
           <button id="relight" aria-pressed="true" data-copy="relight">Relight</button>
           <button id="shape" aria-pressed="false" data-copy="shape">Shape only</button>
           <button id="original" aria-pressed="false" data-copy="original">Original</button>
@@ -175,7 +177,7 @@
         <div id="ring"><span></span></div>
       </div>
       <p id="message" role="status"></p>
-      <progress hidden id="progress" max="40"></progress>
+      <progress hidden id="progress" aria-labelledby="phase" max="40"></progress>
       <div class="actions">
         <button id="start" hidden class="primary" data-copy="ready">Start 20 seconds</button>
         <button id="cancel" data-copy="cancel">Cancel</button>

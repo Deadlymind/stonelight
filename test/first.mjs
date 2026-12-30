@@ -16,8 +16,11 @@ for(const size of [180,192,512]){
   assert.equal(bytes.readUInt32BE(16),size)
   assert.equal(bytes.readUInt32BE(20),size)
 }
-const jpeg=load('share.jpg')
-const marker=jpeg.indexOf(Buffer.from([255,192]))
-assert(marker>0)
-assert.equal(jpeg.readUInt16BE(marker+5),630)
-assert.equal(jpeg.readUInt16BE(marker+7),1200)
+import {languages} from '../tools/packs.mjs'
+for(const lang of languages){
+  const jpeg=load(lang==='en'?'share.jpg':'social/'+lang+'.jpg')
+  const marker=jpeg.indexOf(Buffer.from([255,192]))
+  assert(marker>0,lang)
+  assert.equal(jpeg.readUInt16BE(marker+5),630,lang)
+  assert.equal(jpeg.readUInt16BE(marker+7),1200,lang)
+}

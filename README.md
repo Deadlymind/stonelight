@@ -16,6 +16,14 @@ Open [localhost on port 4406](http://localhost:4406/). The app caches its own fi
 
 The opening example is a procedural limestone carving. It demonstrates the viewer using a known surface, independently of the reconstruction proof. The inscription, carving and textures are drawn locally. No fonts or images are loaded from other sites. English copy is in `src/en.js`, including the example inscription, export warnings and missing-page text. `src/words.js` formats the values. Add `?pseudo=1` for bracketed test text. `node test/words.mjs` checks the static copies, placeholders and plural forms.
 
+## Languages
+
+Use the globe in the header or an open dialog. The language changes in place, including during camera capture. Your notes, the stone and its light settings stay open. The language in the address takes priority over the last selection, browser preferences and English. Try [Arabic in the new design](http://localhost:4406/?look=new&lang=ar). Arabic and Urdu mirror the controls while the light still travels clockwise on the same stone.
+
+English and the selected language work offline after the first successful visit. Only the selected translation is requested. If the file takes longer than 800 ms, StoneLight falls back to English. The 19 reviewed translations live in `locales/`. Both Latin sample inscriptions stay as carved. The picture export uses the selected language for dates and warnings and keeps the original language of the transcription and place.
+
+The release workflow runs `tools/pages.mjs` to prepare the home and missing pages for both designs in all 20 languages. It checks the localised pages in Caddy, including 1200 × 630 social images, canonical links and language alternatives. `test/languages.mjs` captures the pages, dialogs and results at 320, 390 and 1440 pixels and reopens exports in Arabic, Japanese, Russian, German and Hindi.
+
 ## Two designs
 
 The classic design opens first. Use the button beside the language menu to try a different workspace with a carved owl, lighter controls and a dark option. Bricolage Grotesque and its OFL are included in `fonts/`. Both simulations are drawn from scratch. They share the same surface viewer, imports, files and local stones.
