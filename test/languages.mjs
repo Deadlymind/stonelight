@@ -18,6 +18,16 @@ const ready=(p,code)=>p.waitForFunction(code=>{
     document.querySelector('[data-language]')?.value===code&&navigator.serviceWorker.controller?.state==='activated'
 },code)
 let pictures=0
+const failed=[]
+// Report each failure immediately, but still exercise the other screens and
+// languages. A failed interaction only ends its own browser context.
+async function check(label,task){
+  try{await task()}
+  catch(error){
+    console.error('Failed',label,error)
+    failed.push(label)
+  }
+}
 
 // Parse the HTTP response separately from the running app. HTML serialization
 // can spell a nonbreaking space as &nbsp; in a translated description.
@@ -111,7 +121,7 @@ async function exercise(look,lang){
     const errors=await p.evaluate(layout)
     await p.screenshot({path:'checks/'+key+'.jpg',quality:83,fullPage:!await p.locator('dialog[open]').count()})
     pictures++
-    assert.deepEqual(errors,[],key+' '+JSON.stringify(errors))
+    await check(key,()=>assert.deepEqual(errors,[],key+' '+JSON.stringify(errors)))
   }
   const change=async code=>{
     const picker=await p.locator('dialog[open]').count()?'[open] [data-dialog-language]':'[data-language]'
@@ -161,6 +171,17 @@ async function exercise(look,lang){
     if(lang!=='en'){
       await p.waitForFunction(async lang=>!!await caches.match('/locales/'+lang+'.json',{ignoreVary:true}),lang)
       assert(!await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/src/en.js'))))
+    }
+    if(modern){
+      // At 680px in landscape the heading moves back to a half-width column.
+      await p.setViewportSize({width:680,height:390})
+      await check(look+'/'+lang+'-680-heading',async()=>{
+        const size=await p.locator('.intro h2').evaluate(async el=>{
+          await document.fonts.ready
+          return {text:el.textContent,available:el.clientWidth,needed:el.scrollWidth}
+        })
+        assert(size.needed<=size.available+1,JSON.stringify(size))
+      })
     }
     await p.evaluate(fakeCamera)
     for(const viewport of widths){
@@ -286,8 +307,10 @@ async function exercise(look,lang){
   }finally{await ctx.close()}
 }
 try{
-  await precedence()
-  for(const look of ['classic','new'])for(const lang of languages)await exercise(look,lang)
-  assert.equal(pictures,960)
+  await check('language selection',precedence)
+  for(const look of ['classic','new'])for(const lang of languages)
+    await check(look+'/'+lang,()=>exercise(look,lang))
+  await check('screen count',()=>assert.equal(pictures,960))
+  assert.deepEqual(failed,[],'Failed checks: '+failed.join(', '))
   console.log('Verified',pictures,'screens across both designs and twenty languages')
 }finally{await browser.close()}

@@ -58,8 +58,12 @@ html:not(:lang(en)) :is(.actions,.exports) button {min-width:min-content}
 html:not(:lang(en)) .intro .actions {align-items:stretch}
 html:not(:lang(en)) .fields input::placeholder,
 html:not(:lang(en)) .fields textarea::placeholder {font-size:14px}
+/* The heading can occupy a full row or half a row, even on a phone.
+   Leave room for the widest word in system Cyrillic fonts (Прочитайте). */
+html[data-look=new]:not(:lang(en)) .intro {container-type:inline-size}
 html[data-look=new]:not(:lang(en)) .intro h2 {
-  max-width:100%;font-size:clamp(54px,6.45vw,92px);line-height:1.02
+  max-width:100%;font-size:clamp(44px,5.15vw,76px);line-height:1.02;
+  font-size:min(14cqi,92px)
 }
 html[dir=rtl][data-look=new] .intro h2,
 html[data-look=new]:is(:lang(hi),:lang(bn),:lang(vi)) .intro h2 {
@@ -79,6 +83,12 @@ html[data-look=new]:is(:lang(ja),:lang(zh),:lang(ko)) .intro h2 {
   html:not(:lang(en)) .intro .actions button span {margin-block:auto}
   html[data-look=new]:not(:lang(en)) .intro h2 {font-size:clamp(32px,9.5vw,57px)}
   html:not(:lang(en)) .modes button {font-size:15px}
+}
+@media(max-height:450px) and (min-width:680px) and (max-width:870px){
+  html[data-look=new]:not(:lang(en)) .intro h2 {
+    font-size:5.5vw;
+    font-size:min(14cqi,57px)
+  }
 }
 @media(max-width:390px){
   html:not(:lang(en)) .modes button {font-size:14px}
