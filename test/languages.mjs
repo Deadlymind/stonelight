@@ -188,6 +188,16 @@ async function exercise(look,lang){
       await p.setViewportSize(viewport)
       await p.evaluate(()=>scrollTo(0,0))
       await picture('start')
+      if(modern&&viewport.width===320&&['uk','ru'].includes(lang)){
+        const style=await p.addStyleTag({content:`
+          .intro h2, #save span {font-family:Verdana, "DejaVu Sans", sans-serif!important;font-weight:700}
+        `})
+        const label=look+'/'+lang+'-320-wide-font'
+        try{
+          const issues=await p.evaluate(layout)
+          await check(label,()=>assert.deepEqual(issues,[],label+' '+JSON.stringify(issues)))
+        }finally{await style.evaluate(el=>el.remove())}
+      }
       await p.click('#help')
       await p.waitForSelector('#guide[open]')
       assert.equal(await p.locator('#guide').evaluate(el=>el.scrollTop),0)
