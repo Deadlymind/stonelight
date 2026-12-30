@@ -37,6 +37,7 @@ jobs:
           node test/first.mjs
           node test/words.mjs
           node test/storage.mjs
+          node test/immediate.mjs
           node test/orbit.mjs
           node test/proof.mjs
 

@@ -1,5 +1,5 @@
 const prefix='stone-light-'
-const cacheName=prefix+'10'
+const cacheName=prefix+'11'
 const files=[
   "/app.webmanifest",
   "/language-start.js",
@@ -66,6 +66,9 @@ async function navigate(request,url,cache) {
     const last=await cache.match(preference);
     const modern=requested?requested.startsWith('new'):last&&await last.text()==='new';
     const found=['/','/index.html'].includes(url.pathname);
+    // An immediate restart may happen before the page can report the change.
+    if(found&&(requested==='new-kept'||requested==='classic'))
+      await cache.put(preference,new Response(modern?'new':'classic')).catch(()=>{});
     const key=(found?'/':'/404.html')+(modern?'?look=new':'');
     const response=await cache.match(key,{ignoreVary:true});
     return found?response:new Response(response.body,{status:404,headers:response.headers});
